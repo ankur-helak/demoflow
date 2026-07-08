@@ -64,9 +64,6 @@ result-*
 
 **/*.import
 
-# Auto-caption model + ORT wasm — regenerated at build by scripts/fetch-caption-model.mjs
-/caption-assets/
-
 # TTS model + ORT wasm — regenerated at build by scripts/fetch-tts-model.mjs
 /tts-assets/
 

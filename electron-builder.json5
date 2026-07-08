@@ -8,8 +8,8 @@
     "**/*.node"
   ],
   "productName": "Openscreen",
-  // Fetch the caption (Whisper) + voiceover (Kokoro) models + ORT wasm into
-  // caption-assets/ and tts-assets/ before packaging (idempotent).
+  // Fetch the voiceover (Kokoro) model + ORT wasm into tts-assets/ before
+  // packaging (idempotent).
   "beforePack": "scripts/before-pack.cjs",
   "npmRebuild": true,
   // sharp ships ABI-stable (napi) prebuilt binaries with bundled libvips. Building it from source
@@ -40,10 +40,6 @@
     {
       "from": "public/cursors",
       "to": "cursors"
-    },
-    {
-      "from": "caption-assets",
-      "to": "caption-assets"
     },
     {
       "from": "tts-assets",
