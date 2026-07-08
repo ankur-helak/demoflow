@@ -9,6 +9,4 @@ export {
 } from "./annotationsFromCaptions";
 export { extractMono16kFromVideoUrl, MAX_CAPTION_AUDIO_SEC } from "./extractMono16k";
 export { shiftTrimRegionsMsForCaptionBuffer, trimLeadingSilenceMono16k } from "./leadingSilence";
-export type { TranscribeMono16kResult } from "./transcribe";
-export { transcribeMono16kToSegments } from "./transcribe";
 export type { CaptionSegment, CaptionTimestampGranularity } from "./types";
