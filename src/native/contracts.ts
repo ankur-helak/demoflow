@@ -419,6 +419,12 @@ export type NativeBridgeRequest =
 			action: "synthesize";
 			payload: { text: string; voice: string; speed: number };
 			requestId?: string;
+	  }
+	| {
+			domain: "translation";
+			action: "translate";
+			payload: { segments: { id: string; text: string }[]; targetLanguage: string };
+			requestId?: string;
 	  };
 
 export type NativeBridgeEventName =

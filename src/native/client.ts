@@ -18,6 +18,7 @@ import {
 	type SystemCapabilities,
 	type TranscriptCacheResult,
 	type TranscriptionResult,
+	type TranslationResult,
 	type TtsAudioResult,
 	type VoiceoverClipResult,
 } from "./contracts";
@@ -174,6 +175,14 @@ export const nativeBridgeClient = {
 				domain: "tts",
 				action: "synthesize",
 				payload: { text, voice: opts.voice, speed: opts.speed },
+			}),
+	},
+	translation: {
+		translate: (segments: { id: string; text: string }[], opts: { targetLanguage: string }) =>
+			requireNativeBridgeData<TranslationResult>({
+				domain: "translation",
+				action: "translate",
+				payload: { segments, targetLanguage: opts.targetLanguage },
 			}),
 	},
 	voiceover: {
