@@ -42,6 +42,7 @@ export interface TranscribeVideoResult {
 	granularity: "word" | "phrase";
 	audioDurationSec: number;
 	truncated: boolean;
+	sourceLanguage?: string;
 }
 
 /** Thrown by a provider when the video has no usable audio to transcribe. */
