@@ -137,6 +137,27 @@ export interface ScriptPolishKeyResult {
 	sessionOnly?: boolean;
 }
 
+export interface TranscriptionWord {
+	word: string;
+	start: number;
+	end: number;
+}
+
+export interface TranscriptionSegmentRaw {
+	text: string;
+	start: number;
+	end: number;
+}
+
+export type TranscriptionResult =
+	| {
+			success: true;
+			language?: string;
+			words: TranscriptionWord[];
+			segments: TranscriptionSegmentRaw[];
+	  }
+	| { success: false; code: "no-key" | "api-error" | "invalid-response"; message: string };
+
 export interface DocExportGeneratedDoc {
 	title: string;
 	overview: string;
