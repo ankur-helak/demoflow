@@ -77,5 +77,18 @@
 			"couldNotOpenTitle": "無法開啟檔案",
 			"couldNotOpenMessage": "無法開啟專案檔案。它所參照的影片可能已被移動或刪除。"
 		}
+	},
+	"localization": {
+		"label": "Output language",
+		"original": "Original (source language)",
+		"localize": "Localize",
+		"needsKey": "Requires an OpenAI API key",
+		"status": {
+			"translating": "Translating…",
+			"synthesizing": "Generating voiceover… {{done}}/{{total}}",
+			"aligning": "Aligning captions…",
+			"done": "Localization complete",
+			"failed": "Localization failed"
+		}
 	}
 }

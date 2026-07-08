@@ -77,5 +77,18 @@
 			"couldNotOpenTitle": "تعذّر فتح الملف",
 			"couldNotOpenMessage": "تعذّر فتح ملف المشروع. ربما تم نقل الفيديو المرجعي أو حذفه."
 		}
+	},
+	"localization": {
+		"label": "Output language",
+		"original": "Original (source language)",
+		"localize": "Localize",
+		"needsKey": "Requires an OpenAI API key",
+		"status": {
+			"translating": "Translating…",
+			"synthesizing": "Generating voiceover… {{done}}/{{total}}",
+			"aligning": "Aligning captions…",
+			"done": "Localization complete",
+			"failed": "Localization failed"
+		}
 	}
 }

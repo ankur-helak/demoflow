@@ -61,5 +61,18 @@
 		"noAudio": "Questo video non contiene audio utilizzabile per la trascrizione.",
 		"failed": "Impossibile generare i sottotitoli.",
 		"truncated": "Sono stati trascritti solo i primi {{minutes}} minuti."
+	},
+	"localization": {
+		"label": "Output language",
+		"original": "Original (source language)",
+		"localize": "Localize",
+		"needsKey": "Requires an OpenAI API key",
+		"status": {
+			"translating": "Translating…",
+			"synthesizing": "Generating voiceover… {{done}}/{{total}}",
+			"aligning": "Aligning captions…",
+			"done": "Localization complete",
+			"failed": "Localization failed"
+		}
 	}
 }

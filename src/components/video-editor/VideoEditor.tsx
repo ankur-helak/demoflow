@@ -83,6 +83,7 @@ import {
 	DEFAULT_SOURCE_DIMENSIONS,
 } from "./editorDefaults";
 import { OpenAiKeyDialog } from "./OpenAiKeyDialog";
+import { OutputLanguageSelect } from "./OutputLanguageSelect";
 import PlaybackControls from "./PlaybackControls";
 import {
 	createProjectData,
@@ -982,6 +983,7 @@ export default function VideoEditor() {
 			t,
 			voiceover,
 			captions,
+			outputLanguage,
 		],
 	);
 
@@ -2824,6 +2826,10 @@ export default function VideoEditor() {
 							))}
 						</select>
 					</div>
+					<OutputLanguageSelect
+						value={outputLanguage}
+						onChange={(code) => pushState({ outputLanguage: code })}
+					/>
 					<button
 						type="button"
 						onClick={() => setShowNewRecordingDialog(true)}

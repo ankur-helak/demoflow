@@ -77,5 +77,18 @@
 			"couldNotOpenTitle": "No se pudo abrir el archivo",
 			"couldNotOpenMessage": "No se pudo abrir el archivo de proyecto. El video al que hace referencia puede haber sido movido o eliminado."
 		}
+	},
+	"localization": {
+		"label": "Output language",
+		"original": "Original (source language)",
+		"localize": "Localize",
+		"needsKey": "Requires an OpenAI API key",
+		"status": {
+			"translating": "Translating…",
+			"synthesizing": "Generating voiceover… {{done}}/{{total}}",
+			"aligning": "Aligning captions…",
+			"done": "Localization complete",
+			"failed": "Localization failed"
+		}
 	}
 }
