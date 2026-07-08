@@ -346,3 +346,15 @@ describe("script-polish persistence", () => {
 		expect(editor.voiceover.segments[0].textBeforePolish).toBeUndefined();
 	});
 });
+
+describe("outputLanguage persistence", () => {
+	it("defaults a missing outputLanguage to the source sentinel", () => {
+		const normalized = normalizeProjectEditor({} as never);
+		expect(normalized.outputLanguage).toBe("source");
+	});
+
+	it("preserves a persisted outputLanguage", () => {
+		const normalized = normalizeProjectEditor({ outputLanguage: "es" } as never);
+		expect(normalized.outputLanguage).toBe("es");
+	});
+});

@@ -22,6 +22,7 @@ import {
 	DEFAULT_WEBCAM_MIRRORED,
 	DEFAULT_WEBCAM_REACTIVE_ZOOM,
 } from "@/components/video-editor/types";
+import { SOURCE_LANGUAGE_CODE } from "@/lib/localization/languages";
 import type { VoiceoverConfig } from "@/lib/voiceover/types";
 import { DEFAULT_VOICEOVER_CONFIG } from "@/lib/voiceover/types";
 import type { AspectRatio } from "@/utils/aspectRatioUtils";
@@ -57,6 +58,8 @@ export interface EditorState {
 	voiceover: VoiceoverConfig;
 	/** Global caption style + word bounds (one style for all captions). */
 	captions: CaptionSettings;
+	/** Project-wide output/content language for localization; "source" = Original. */
+	outputLanguage: string;
 }
 
 export const INITIAL_EDITOR_STATE: EditorState = {
@@ -83,6 +86,7 @@ export const INITIAL_EDITOR_STATE: EditorState = {
 	webcamPosition: DEFAULT_WEBCAM_SETTINGS.position,
 	voiceover: DEFAULT_VOICEOVER_CONFIG,
 	captions: DEFAULT_CAPTION_SETTINGS,
+	outputLanguage: SOURCE_LANGUAGE_CODE,
 };
 
 type StateUpdate = Partial<EditorState> | ((prev: EditorState) => Partial<EditorState>);

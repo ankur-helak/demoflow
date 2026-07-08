@@ -2,6 +2,7 @@ import { normalizeTextAnimation } from "@/lib/annotationTextAnimation";
 import { normalizeBlurColor, normalizeBlurType } from "@/lib/blurEffects";
 import { normalizeCursorThemeId } from "@/lib/cursor/cursorThemes";
 import type { ExportFormat, ExportQuality, GifFrameRate, GifSizePreset } from "@/lib/exporter";
+import { SOURCE_LANGUAGE_CODE } from "@/lib/localization/languages";
 import type { ProjectMedia } from "@/lib/recordingSession";
 import { normalizeProjectMedia } from "@/lib/recordingSession";
 import { OPENAI_VOICES } from "@/lib/tts/voices";
@@ -99,6 +100,7 @@ export interface ProjectEditorState {
 	cursorTheme: string;
 	voiceover: VoiceoverConfig;
 	captions: CaptionSettings;
+	outputLanguage: string;
 }
 
 export interface EditorProjectData {
@@ -573,6 +575,8 @@ export function normalizeProjectEditor(editor: Partial<ProjectEditorState>): Pro
 				: DEFAULT_GIF_SETTINGS.sizePreset,
 		voiceover: normalizeVoiceoverConfig(editor.voiceover),
 		captions: editor.captions ?? DEFAULT_CAPTION_SETTINGS,
+		outputLanguage:
+			typeof editor.outputLanguage === "string" ? editor.outputLanguage : SOURCE_LANGUAGE_CODE,
 	};
 }
 

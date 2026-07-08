@@ -220,6 +220,7 @@ export default function VideoEditor() {
 		webcamPosition,
 		voiceover,
 		captions,
+		outputLanguage,
 	} = editorState;
 
 	// Non-undoable state
@@ -904,6 +905,7 @@ export default function VideoEditor() {
 				cursorTheme,
 				voiceover,
 				captions,
+				outputLanguage,
 			};
 			const projectData = createProjectData(currentProjectMedia, editorState);
 
