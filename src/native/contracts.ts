@@ -162,6 +162,10 @@ export type TtsAudioResult =
 	| { success: true; audio: ArrayBuffer; sampleRate: number }
 	| { success: false; code: "no-key" | "api-error" | "invalid-response"; message: string };
 
+export type TranslationResult =
+	| { success: true; results: { id: string; text: string }[] }
+	| { success: false; code: "no-key" | "api-error" | "invalid-response"; message: string };
+
 export interface DocExportGeneratedDoc {
 	title: string;
 	overview: string;
