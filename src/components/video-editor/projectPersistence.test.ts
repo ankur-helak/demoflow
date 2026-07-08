@@ -314,7 +314,7 @@ describe("script-polish persistence", () => {
 		const editor = normalizeProjectEditor({
 			voiceover: {
 				enabled: true,
-				engine: "kokoro-local",
+				engine: "openai-cloud",
 				voice: "af_heart",
 				speed: 1,
 				polishTone: "professional",
@@ -336,7 +336,7 @@ describe("script-polish persistence", () => {
 		const editor = normalizeProjectEditor({
 			voiceover: {
 				enabled: true,
-				engine: "kokoro-local",
+				engine: "openai-cloud",
 				voice: "af_heart",
 				speed: 1,
 				segments: [{ id: "vo-1", sourceStartMs: 0, sourceEndMs: 2000, text: "hi" }],

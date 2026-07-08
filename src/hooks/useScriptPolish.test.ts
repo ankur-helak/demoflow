@@ -19,7 +19,7 @@ const { polish, getKeyStatus } = nativeBridgeClient.scriptPolish;
 function baseConfig(): VoiceoverConfig {
 	return {
 		enabled: true,
-		engine: "kokoro-local",
+		engine: "openai-cloud",
 		voice: "af_heart",
 		speed: 1,
 		polishTone: "concise",
