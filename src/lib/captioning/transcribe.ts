@@ -1,13 +1,7 @@
 import type { TrimRegion } from "@/components/video-editor/types";
+import type { CaptionSegment, CaptionTimestampGranularity } from "./types";
 
-export interface CaptionSegment {
-	startSec: number;
-	endSec: number;
-	text: string;
-}
-
-/** How caption layout should interpret `CaptionSegment` times from `transcribeMono16kToSegments`. */
-export type CaptionTimestampGranularity = "word" | "phrase";
+export type { CaptionSegment, CaptionTimestampGranularity } from "./types";
 
 export interface TranscribeMono16kResult {
 	segments: CaptionSegment[];
