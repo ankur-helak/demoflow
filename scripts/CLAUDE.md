@@ -10,7 +10,6 @@ scripts — cross-reference there for exact wiring.
 ## Format
 
 - **Node ESM `.mjs`** for everything, **except**:
-  - `before-pack.cjs` — CommonJS (electron-builder `beforePack` hook export).
   - `build_macos.sh` — bash; produces the signed `.dmg`, sources `.env` for signing config.
 
 ## What each script does
@@ -22,17 +21,6 @@ scripts — cross-reference there for exact wiring.
   `vcvarsall`). `npm run build:native:win`; runs as part of `build:win`. Outputs to
   `electron/native/bin/win32-x64/`.
 
-**TTS (voiceover) assets**
-- `fetch-tts-model.mjs` — idempotently downloads the Kokoro-82M (q8) model + curated English
-  voice `.bin` files + `@huggingface/transformers` ORT wasm **and its `ort-wasm-*.mjs` loader
-  glue** into gitignored `tts-assets/` (shipped via electron-builder `extraResources`) so
-  on-device voiceover synthesis works offline. The `.mjs` is required: the TTS worker overrides
-  ORT's `wasmPaths` to this dir, so ORT runtime-imports the glue from here — shipping only the
-  `.wasm` leaves synthesis with "no available backend found" under `file://`.
-  The voice id list must stay in sync with `src/lib/tts/voices.ts`. Invoked automatically by
-  `before-pack.cjs` on every package build.
-
-`before-pack.cjs` runs `fetch-tts-model.mjs` before packaging. Transcription/captioning now uses cloud whisper-1 (no build-time model fetch).
 
 **i18n**
 - `i18n-check.mjs` — validates locale key parity against the `en` baseline across all

@@ -30,8 +30,10 @@ This is the **React renderer**. The authoritative conventions guide is
   `synthesizeVoiceoverTrack`), `captioning/` (caption layout and generation — no longer contains
   on-device STT; see `transcription/` for that), `transcription/` (provider-abstracted transcript
   generation; default provider is now `whisperCloud`, which calls OpenAI `whisper-1` via the native
-  bridge — cached per-video), `cursor/`, `voiceover/` (`layoutVoiceover` output-time alignment
-  consumed by preview + export; shared `bed.ts` mono-bed builder; `captionsFromScript` projects
+  bridge — cached per-video), `tts/` (cloud voiceover synthesis: `openAiTtsProvider` calls
+  `gpt-4o-mini-tts` via the native bridge, `pcm` converter for int16→Float32, `voices` =
+  OpenAI's 13), `cursor/`, `voiceover/` (`layoutVoiceover` output-time alignment consumed by
+  preview + export; shared `bed.ts` mono-bed builder; `captionsFromScript` projects
   script→caption regions anchored at source time, consumed via `computeEffectiveAnnotationRegions`
   to link captions to voiceover), `script/` (OpenAI script-polish pure helpers: budget math, tone
   presets, response validation). Classes for stateful pipelines, pure functions for transforms.

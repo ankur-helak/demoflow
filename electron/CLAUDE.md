@@ -36,13 +36,15 @@ renderer. Authoritative conventions live in [`../docs/coding-style.md`](../docs/
      (`services/transcriptService.ts` — fs-backed sidecar transcript cache + caption autosave
      drafts under `userData/transcripts/` and `userData/caption-drafts/`, keyed by a video stat
      signature), `transcription` (`services/transcriptionService.ts` — main-process OpenAI
-     `whisper-1` call for cloud speech-to-text; shares `OpenAiKeyStore` with `scriptPolish` and
-     `docExport`), `scriptPolish` (`services/scriptPolishService.ts` — main-process OpenAI call
-     for voiceover script polishing; BYO-key model with safeStorage-backed key persistence;
-     renderer only learns `hasKey`), and `docExport` (`services/docExportService.ts` —
+     `whisper-1` call for cloud speech-to-text; shares `OpenAiKeyStore` with `scriptPolish`,
+     `docExport`, and `tts`), `scriptPolish` (`services/scriptPolishService.ts` — main-process
+     OpenAI call for voiceover script polishing; BYO-key model with safeStorage-backed key
+     persistence; renderer only learns `hasKey`), `docExport` (`services/docExportService.ts` —
      main-process multimodal OpenAI call (vision + transcript) that turns a recording into a
      self-contained HTML + PDF walkthrough; shares the OpenAI key with `scriptPolish` via
-     `OpenAiKeyStore`).
+     `OpenAiKeyStore`), and `tts` (`services/ttsService.ts` — main-process OpenAI
+     `gpt-4o-mini-tts` call for cloud voiceover synthesis; returns raw 24 kHz 16-bit PCM; shares
+     `OpenAiKeyStore` with `transcription`/`scriptPolish`/`docExport`).
    - Platform dispatch via a `factory.ts` switching on `process.platform`
      (`win32` → WGC, `darwin` → ScreenCaptureKit, else telemetry-only fallback).
    - Contracts are shared in `../src/native/contracts.ts`; renderer calls

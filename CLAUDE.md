@@ -111,12 +111,10 @@ resources, handling `.asar` unpacking). This is why capture features differ by O
   generation), `cursor/` (smoothing/themes). Classes for stateful pipelines, pure functions for
   transforms.
 
-**On-device TTS gotcha (Vite).** Speech-to-text now runs on cloud `whisper-1`; the Vite
-transformers stubs in `src/lib/vite-stubs/` remain ONLY for Kokoro (`@huggingface/transformers`)
-until a later plan removes them. `@huggingface/transformers` statically imports Node
-`fs`/`path`/`url` and `onnxruntime-node`. `vite.config.ts` aliases these to stubs so the renderer
-bundle stays web-only, and the TTS worker uses `format: "es"` (it code-splits via dynamic import).
-Don't remove those aliases.
+**Cloud TTS/STT (no on-device models).** Captions (whisper-1) and AI voiceover
+(`gpt-4o-mini-tts`) now run through the OpenAI cloud via the native bridge; the
+on-device Kokoro/transformers engines and their Vite stubs/aliases were removed.
+The renderer bundle is plain web (only the `@` alias remains in `vite.config.ts`).
 
 **Production build strips logs.** `vite.config.ts` sets terser `drop_console` and drops
 `console.log`/`console.debug` — so logging meant to survive in prod must use `console.warn`/
