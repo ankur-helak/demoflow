@@ -14,7 +14,7 @@ import { useScopedT } from "@/contexts/I18nContext";
 import { useClipAudition } from "@/hooks/useClipAudition";
 import type { ResolvedClip } from "@/hooks/useVoiceover";
 import { DEFAULT_TONE_ID, TONE_PRESETS } from "@/lib/script";
-import { KOKORO_VOICES } from "@/lib/tts/voices";
+import { OPENAI_VOICES } from "@/lib/tts/voices";
 import { cn } from "@/lib/utils";
 import type {
 	SegmentPolishStatus,
@@ -119,7 +119,7 @@ export function VoiceoverPanel({
 							<SelectValue />
 						</SelectTrigger>
 						<SelectContent>
-							{KOKORO_VOICES.map((v) => (
+							{OPENAI_VOICES.map((v) => (
 								<SelectItem key={v.id} value={v.id} className="text-xs">
 									{v.label}
 								</SelectItem>

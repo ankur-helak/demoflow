@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Transcript } from "@/lib/transcription";
-import { getKokoroProvider } from "@/lib/tts/kokoroProvider";
+import { getOpenAiTtsProvider } from "@/lib/tts/openAiTtsProvider";
 import type { TtsProvider } from "@/lib/tts/provider";
 import { computeAudioKey } from "@/lib/voiceover/audioKey";
 import { segmentTranscript } from "@/lib/voiceover/segmentation";
@@ -38,7 +38,7 @@ export function useVoiceover(params: {
 	provider?: TtsProvider;
 }): UseVoiceoverResult {
 	const { config, transcript, onChange } = params;
-	const provider = params.provider ?? getKokoroProvider();
+	const provider = params.provider ?? getOpenAiTtsProvider();
 
 	const [statuses, setStatuses] = useState<Record<string, SegmentSynthStatus>>({});
 	const [clips, setClips] = useState<Record<string, ResolvedClip>>({});

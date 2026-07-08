@@ -17,7 +17,7 @@ vi.mock("@/native/client", () => ({
 }));
 
 const fakeProvider = (): TtsProvider => ({
-	id: "kokoro-local",
+	id: "openai-cloud",
 	listVoices: async () => [],
 	synthesize: async () => ({ pcm: new Float32Array(24000), sampleRate: 24000 }),
 	dispose: () => {
