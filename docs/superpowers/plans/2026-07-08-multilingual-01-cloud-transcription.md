@@ -303,22 +303,24 @@ describe("stitchWindowSegments", () => {
 		expect(out).toEqual([{ startSec: 0, endSec: 1, text: "hi" }]);
 	});
 
-	it("drops the second window's words that fall inside the overlap boundary", () => {
-		// Window 2 starts at offset 10; overlap 5 → boundary at 10. Words at 9.6 (dup) repeat window 1's tail.
+	it("drops the second window's words that fall inside the overlap region", () => {
+		// Window 2 starts at offset 10, overlap 5 → overlap region [10, 15). The consumer offsets
+		// each window's words to ABSOLUTE time, so window 2's words are all >= 10. Its first word
+		// (10.1) is the same spoken word window 1 emitted at 9.9 — a near-duplicate to drop.
 		const out = stitchWindowSegments(
 			[
 				{
 					offsetSec: 0,
 					segments: [
 						{ startSec: 8.0, endSec: 8.5, text: "keep" },
-						{ startSec: 9.6, endSec: 10.0, text: "overlap" },
+						{ startSec: 9.9, endSec: 10.0, text: "overlap" },
 					],
 				},
 				{
 					offsetSec: 10,
 					segments: [
-						{ startSec: 9.6, endSec: 10.0, text: "overlap" }, // duplicate of prev tail
-						{ startSec: 10.4, endSec: 10.9, text: "next" },
+						{ startSec: 10.1, endSec: 10.5, text: "overlap" }, // duplicate of window 1's tail
+						{ startSec: 10.8, endSec: 11.3, text: "next" },
 					],
 				},
 			],
@@ -342,9 +344,10 @@ import type { CaptionSegment } from "@/lib/captioning";
 
 /**
  * Merge per-window segments (already in absolute time) into one ordered list, removing
- * words the next window re-emits inside the shared overlap region. A word from window N+1
- * is dropped when it starts before window N+1's own start boundary (i.e. within the overlap)
- * and a near-identical word already exists from the previous window.
+ * words the next window re-emits inside the shared overlap region `[offsetSec, offsetSec +
+ * overlapSec)`. Because the caller offsets each window's words to absolute time, window N+1's
+ * words all start at >= its offsetSec; a word is a duplicate when it starts inside that
+ * window's overlap region AND a near-identical word already exists from the previous window.
  */
 export function stitchWindowSegments(
 	windows: { segments: CaptionSegment[]; offsetSec: number }[],
@@ -354,8 +357,8 @@ export function stitchWindowSegments(
 	for (let i = 0; i < windows.length; i++) {
 		const { segments, offsetSec } = windows[i];
 		for (const seg of segments) {
-			if (i > 0 && seg.startSec < offsetSec) {
-				// Inside the overlap with the previous window — drop if a near-duplicate exists.
+			if (i > 0 && seg.startSec < offsetSec + opts.overlapSec) {
+				// Inside the overlap region with the previous window — drop if a near-duplicate exists.
 				const dup = out.some(
 					(prev) => prev.text === seg.text && Math.abs(prev.startSec - seg.startSec) < 0.3,
 				);
