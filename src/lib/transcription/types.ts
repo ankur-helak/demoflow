@@ -3,10 +3,9 @@ import type { CaptionSegment } from "@/lib/captioning";
 
 /**
  * Schema version stamped into cached transcripts so the cache can be invalidated on change.
- * Bumped to 2: transcription now repairs Whisper's hallucinated off-the-end tail
- * (see `repairHallucinatedTail`), so pre-fix cached transcripts must regenerate.
+ * Bumped to 3: transcription moved to cloud whisper-1; on-device-model caches must regenerate.
  */
-export const TRANSCRIPT_SCHEMA_VERSION = 2;
+export const TRANSCRIPT_SCHEMA_VERSION = 3;
 
 /** A generated transcript: the raw speech-to-text source of truth (distinct from caption overlays). */
 export interface Transcript {
@@ -16,6 +15,8 @@ export interface Transcript {
 	model: string;
 	audioDurationSec: number;
 	truncated: boolean;
+	/** BCP-47-ish language whisper-1 detected for the source audio (e.g. "english"). */
+	sourceLanguage?: string;
 	createdAt: number;
 	schemaVersion: number;
 }

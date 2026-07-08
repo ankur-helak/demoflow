@@ -99,6 +99,7 @@ export function useTranscript(params: {
 					model: provider.model,
 					audioDurationSec: result.audioDurationSec,
 					truncated: result.truncated,
+					sourceLanguage: result.sourceLanguage,
 					createdAt: Date.now(),
 					schemaVersion: TRANSCRIPT_SCHEMA_VERSION,
 				};

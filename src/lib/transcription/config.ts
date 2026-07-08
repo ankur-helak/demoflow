@@ -1,13 +1,13 @@
-import { whisperLocalProvider } from "./providers/whisperLocal";
+import { whisperCloudProvider } from "./providers/whisperCloud";
 import type { TranscriptionProvider } from "./types";
 
 /** Registered providers, keyed by id. Add offline/API providers here as they are implemented. */
 const PROVIDERS: Record<string, TranscriptionProvider> = {
-	[whisperLocalProvider.id]: whisperLocalProvider,
+	[whisperCloudProvider.id]: whisperCloudProvider,
 };
 
 /** Id of the provider used when none is explicitly configured. */
-export const DEFAULT_PROVIDER_ID = whisperLocalProvider.id;
+export const DEFAULT_PROVIDER_ID = whisperCloudProvider.id;
 
 /**
  * Returns the active transcription provider. Configuration is a constant today; a settings-driven
