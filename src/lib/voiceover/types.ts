@@ -1,7 +1,7 @@
-import { DEFAULT_KOKORO_VOICE } from "@/lib/tts/voices";
+import { DEFAULT_OPENAI_VOICE } from "@/lib/tts/voices";
 
-/** Provider id for on-device Kokoro. The single value of the cloud seam in v1. */
-export const VOICEOVER_ENGINE = "kokoro-local" as const;
+/** Provider id for cloud OpenAI TTS. The single value of the cloud seam in v1. */
+export const VOICEOVER_ENGINE = "openai-cloud" as const;
 
 /** One editable script line, anchored to the original spoken span. */
 export interface VoiceoverSegment {
@@ -25,7 +25,7 @@ export interface VoiceoverConfig {
 	enabled: boolean;
 	engine: typeof VOICEOVER_ENGINE;
 	voice: string;
-	/** Kokoro playback rate baked into synthesis. Range 0.7–1.2; 1.0 = natural. */
+	/** OpenAI TTS speech rate. Range 0.7–1.2; 1.0 = natural. */
 	speed: number;
 	/** Project-wide AI-polish tone preset id (see src/lib/script/tonePresets). Undefined → default. */
 	polishTone?: string;
@@ -51,7 +51,7 @@ export type SegmentPolishStatus =
 export const DEFAULT_VOICEOVER_CONFIG: VoiceoverConfig = {
 	enabled: false,
 	engine: VOICEOVER_ENGINE,
-	voice: DEFAULT_KOKORO_VOICE,
+	voice: DEFAULT_OPENAI_VOICE,
 	speed: 1,
 	segments: [],
 };

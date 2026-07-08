@@ -1,10 +1,10 @@
 import { VOICEOVER_ENGINE } from "./types";
 
 /**
- * Identifies the exact synthesis inputs. Bump/extend if the model or dtype changes so
- * old cache entries are naturally superseded (a different tag → a different key).
+ * Identifies the exact synthesis inputs. Bump/extend if the model changes so old cache
+ * entries are naturally superseded (a different tag → a different key).
  */
-export const VOICEOVER_MODEL_TAG = "onnx-community/Kokoro-82M-v1.0-ONNX@q8";
+export const VOICEOVER_MODEL_TAG = "gpt-4o-mini-tts";
 
 /**
  * cyrb53 — fast, well-distributed non-crypto string hash. Deterministic across

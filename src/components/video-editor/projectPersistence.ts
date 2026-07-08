@@ -4,6 +4,7 @@ import { normalizeCursorThemeId } from "@/lib/cursor/cursorThemes";
 import type { ExportFormat, ExportQuality, GifFrameRate, GifSizePreset } from "@/lib/exporter";
 import type { ProjectMedia } from "@/lib/recordingSession";
 import { normalizeProjectMedia } from "@/lib/recordingSession";
+import { OPENAI_VOICES } from "@/lib/tts/voices";
 import type { VoiceoverConfig, VoiceoverSegment } from "@/lib/voiceover/types";
 import { DEFAULT_VOICEOVER_CONFIG, VOICEOVER_ENGINE } from "@/lib/voiceover/types";
 import { DEFAULT_WALLPAPER, WALLPAPER_PATHS } from "@/lib/wallpaper";
@@ -223,6 +224,8 @@ export function resolveProjectMedia(
 	return null;
 }
 
+const VALID_VOICE_IDS = new Set(OPENAI_VOICES.map((v) => v.id));
+
 function normalizeVoiceoverConfig(raw: unknown): VoiceoverConfig {
 	const v = (raw && typeof raw === "object" ? raw : {}) as Partial<VoiceoverConfig>;
 	const segments: VoiceoverSegment[] = Array.isArray(v.segments)
@@ -245,7 +248,10 @@ function normalizeVoiceoverConfig(raw: unknown): VoiceoverConfig {
 	return {
 		enabled: typeof v.enabled === "boolean" ? v.enabled : DEFAULT_VOICEOVER_CONFIG.enabled,
 		engine: VOICEOVER_ENGINE,
-		voice: typeof v.voice === "string" && v.voice ? v.voice : DEFAULT_VOICEOVER_CONFIG.voice,
+		voice:
+			typeof v.voice === "string" && VALID_VOICE_IDS.has(v.voice)
+				? v.voice
+				: DEFAULT_VOICEOVER_CONFIG.voice,
 		speed: isFiniteNumber(v.speed) ? clamp(v.speed, 0.7, 1.2) : DEFAULT_VOICEOVER_CONFIG.speed,
 		...(typeof v.polishTone === "string" ? { polishTone: v.polishTone } : {}),
 		segments,

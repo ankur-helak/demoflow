@@ -291,11 +291,18 @@ describe("voiceover persistence", () => {
 		} as never);
 		expect(normalized.voiceover.enabled).toBe(true);
 		expect(normalized.voiceover.engine).toBe(VOICEOVER_ENGINE);
-		expect(normalized.voiceover.voice).toBe("am_adam");
+		expect(normalized.voiceover.voice).toBe(DEFAULT_VOICEOVER_CONFIG.voice); // legacy Kokoro id → default
 		expect(normalized.voiceover.speed).toBe(1.2);
 		expect(normalized.voiceover.segments).toEqual([
 			{ id: "vo-1", sourceStartMs: 0, sourceEndMs: 1000, text: "Hi." },
 		]);
+	});
+
+	it("keeps a valid OpenAI voice id", () => {
+		const normalized = normalizeProjectEditor({
+			voiceover: { enabled: true, voice: "echo", speed: 1, segments: [] },
+		} as never);
+		expect(normalized.voiceover.voice).toBe("echo");
 	});
 });
 
