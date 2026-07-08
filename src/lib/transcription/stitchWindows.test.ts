@@ -12,21 +12,21 @@ describe("stitchWindowSegments", () => {
 	});
 
 	it("drops the second window's words that fall inside the overlap boundary", () => {
-		// Window 2 starts at offset 10; overlap 5 → boundary at 10. Words at 9.6 (dup) repeat window 1's tail.
+		// Window 2 starts at offset 10; overlap 5 → overlap region [10, 15). Word at 10.1 (dup) repeats window 1's tail.
 		const out = stitchWindowSegments(
 			[
 				{
 					offsetSec: 0,
 					segments: [
 						{ startSec: 8.0, endSec: 8.5, text: "keep" },
-						{ startSec: 9.6, endSec: 10.0, text: "overlap" },
+						{ startSec: 9.9, endSec: 10.3, text: "overlap" },
 					],
 				},
 				{
 					offsetSec: 10,
 					segments: [
-						{ startSec: 9.6, endSec: 10.0, text: "overlap" }, // duplicate of prev tail
-						{ startSec: 10.4, endSec: 10.9, text: "next" },
+						{ startSec: 10.1, endSec: 10.5, text: "overlap" }, // duplicate of prev tail (within 0.3s, inside overlap region)
+						{ startSec: 10.8, endSec: 11.3, text: "next" },
 					],
 				},
 			],
