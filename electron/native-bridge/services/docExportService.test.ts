@@ -84,6 +84,49 @@ describe("DocExportService.generate", () => {
 		const svc = new DocExportService({ keyStore: await keyStoreWithKey(), fetchImpl });
 		expect((await svc.generate(steps, { transcript: "x" })).code).toBe("invalid-response");
 	});
+
+	it("adds a language instruction and returns localized headings", async () => {
+		const fetchImpl = vi.fn(
+			async () =>
+				new Response(
+					JSON.stringify({
+						choices: [
+							{
+								message: {
+									content: JSON.stringify({
+										title: "Guía",
+										overview: "Resumen",
+										audience: ["Equipos"],
+										learn: ["Cosas"],
+										headings: { audience: "Para quién", learn: "Qué aprenderás", steps: "Pasos" },
+										steps: [{ id: "step-1", heading: "Paso 1", body: "Haz clic" }],
+									}),
+								},
+							},
+						],
+					}),
+					{ status: 200 },
+				),
+		) as unknown as typeof fetch;
+		const svc = new DocExportService({ keyStore: await keyStoreWithKey(), fetchImpl });
+		const res = await svc.generate(
+			steps,
+			{ transcript: "full transcript" },
+			{ language: "Spanish" },
+		);
+		expect(res.success).toBe(true);
+		if (res.success) {
+			expect(res.doc?.headings).toEqual({
+				audience: "Para quién",
+				learn: "Qué aprenderás",
+				steps: "Pasos",
+			});
+		}
+		const body = JSON.parse(
+			String((fetchImpl as unknown as { mock: { calls: unknown[][] } }).mock.calls[0][1].body),
+		);
+		expect(JSON.stringify(body)).toContain("Spanish");
+	});
 });
 
 describe("DocExportService.save", () => {

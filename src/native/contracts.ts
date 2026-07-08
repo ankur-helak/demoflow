@@ -172,6 +172,8 @@ export interface DocExportGeneratedDoc {
 	audience: string[];
 	learn: string[];
 	steps: { id: string; heading: string; body: string }[];
+	/** Localized section titles (audience/learn/steps). Absent → English defaults in the renderer. */
+	headings?: { audience: string; learn: string; steps: string };
 }
 
 export interface DocExportResult {
@@ -377,6 +379,7 @@ export type NativeBridgeRequest =
 			payload: {
 				steps: { id: string; transcriptText: string; imageDataUrl: string }[];
 				context: { transcript: string };
+				language?: string;
 			};
 			requestId?: string;
 	  }

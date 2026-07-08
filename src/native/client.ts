@@ -230,11 +230,12 @@ export const nativeBridgeClient = {
 		generate: (
 			steps: { id: string; transcriptText: string; imageDataUrl: string }[],
 			context: { transcript: string },
+			language?: string,
 		) =>
 			requireNativeBridgeData<DocExportResult>({
 				domain: "docExport",
 				action: "generate",
-				payload: { steps, context },
+				payload: { steps, context, language },
 			}),
 		save: (html: string) =>
 			requireNativeBridgeData<DocExportSaveResult>({

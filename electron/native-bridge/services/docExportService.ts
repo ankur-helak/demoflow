@@ -62,6 +62,7 @@ export class DocExportService {
 	async generate(
 		steps: { id: string; transcriptText: string; imageDataUrl: string }[],
 		context: { transcript: string },
+		opts: { language?: string } = {},
 	): Promise<DocExportResult> {
 		const key = await this.keyStore.readKey();
 		if (!key) return { success: false, code: "no-key", message: "No OpenAI API key set." };
@@ -72,6 +73,12 @@ export class DocExportService {
 			"Describe the page being looked at and the exact click-guide; bold the real on-screen UI elements the user interacts with using **double asterisks**.",
 			'Return ONLY JSON of the form {"title":string,"overview":string,"audience":string[],"learn":string[],"steps":[{"id":string,"heading":string,"body":string}]}.',
 			"Produce exactly one step object per provided step id — do not add, drop, merge, or rename ids.",
+			...(opts.language
+				? [
+						`Write ALL output (title, overview, audience, learn, and every step heading and body) in ${opts.language}.`,
+						`Also include a "headings" object {"audience":string,"learn":string,"steps":string} with the section titles for "Who this guide is for", "What you'll learn", and "Step-by-step instructions", translated into ${opts.language}.`,
+					]
+				: []),
 		].join(" ");
 
 		const userContent: unknown[] = [

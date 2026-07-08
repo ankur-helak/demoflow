@@ -354,7 +354,9 @@ export function registerNativeBridgeHandlers(context: NativeBridgeContext) {
 						case "generate":
 							return createSuccessResponse(
 								requestId,
-								await docExportService.generate(request.payload.steps, request.payload.context),
+								await docExportService.generate(request.payload.steps, request.payload.context, {
+									language: request.payload.language,
+								}),
 							);
 						case "save":
 							return createSuccessResponse(
