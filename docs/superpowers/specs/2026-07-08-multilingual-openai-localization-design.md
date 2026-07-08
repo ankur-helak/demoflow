@@ -130,8 +130,36 @@ Switching L reuses Step 1 and regenerates the rest — the seam a future batch l
 ## UX & error handling
 
 - **Output-language selector:** one control in the **editor header/toolbar** (a "Localization"
-  control), defaulting to **"Original (source language)"**, listing a curated subset of the ~57
-  supported languages by native name. `useLocalization` reads it.
+  control), defaulting to **"Original (source language)"**, listing the **initial 15 languages
+  below** by native name. `useLocalization` reads it. (The engine supports ~57; the list is a
+  curated starting set and can grow.)
+
+### Initial supported languages (v1) — top 15
+
+Chosen by global speaker reach + SaaS/tech-market relevance; all 15 are well-supported by
+OpenAI whisper-1 (STT), gpt-4o-mini-tts (dub), and gpt-4o-mini (translation/doc):
+
+| # | Language | Code | Native name |
+|---|---|---|---|
+| 1 | English | `en` | English |
+| 2 | Spanish | `es` | Español |
+| 3 | Mandarin Chinese (Simplified) | `zh` | 中文（简体） |
+| 4 | Hindi | `hi` | हिन्दी |
+| 5 | Portuguese (Brazil) | `pt-BR` | Português (Brasil) |
+| 6 | French | `fr` | Français |
+| 7 | German | `de` | Deutsch |
+| 8 | Japanese | `ja` | 日本語 |
+| 9 | Arabic | `ar` | العربية |
+| 10 | Russian | `ru` | Русский |
+| 11 | Italian | `it` | Italiano |
+| 12 | Korean | `ko` | 한국어 |
+| 13 | Indonesian | `id` | Bahasa Indonesia |
+| 14 | Turkish | `tr` | Türkçe |
+| 15 | Vietnamese | `vi` | Tiếng Việt |
+
+Notes: content language is decoupled from the app's 13 UI locales — `de`, `hi`, and `id` are
+offered as content languages without needing UI translations. Arabic is the one RTL entry, so
+the doc-export template's RTL handling (see Doc export in the pipeline) matters for it.
 - **Voice picker:** existing `VoiceoverPanel` `<Select>`, repopulated with OpenAI's 13 voices
   (language-agnostic). Speed control stays.
 - **Progress + cancel:** visible progress with per-step labels; cancel via `AbortController`
