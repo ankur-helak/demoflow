@@ -108,7 +108,7 @@ export interface VoiceoverClipResult {
 	success: boolean;
 	/** Mono Float32 PCM as an ArrayBuffer when present; absent on a cache miss. */
 	pcm?: ArrayBuffer;
-	/** Sample rate of the cached PCM (Kokoro: 24000). */
+	/** Sample rate of the cached PCM (cloud TTS: 24000). */
 	sampleRate?: number;
 	message?: string;
 }

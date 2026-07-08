@@ -75,7 +75,11 @@ describe("TtsService.synthesize", () => {
 		await keyStore.setKey("sk-test");
 		const res = await svc.synthesize("hi", { voice: "alloy", speed: 1 });
 		expect(res.success).toBe(false);
-		if (!res.success) expect(res.code).toBe("api-error");
+		if (!res.success) {
+			expect(res.code).toBe("api-error");
+			expect(res.message).toContain("429");
+			expect(res.message).toContain("nope");
+		}
 	});
 
 	it("returns code 'api-error' on fetch timeout/abort", async () => {

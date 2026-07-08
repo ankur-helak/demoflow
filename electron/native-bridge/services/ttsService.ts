@@ -57,10 +57,13 @@ export class TtsService {
 		}
 
 		if (!response.ok) {
+			const detail = (await response.text().catch(() => "")).trim().slice(0, 200);
 			return {
 				success: false,
 				code: "api-error",
-				message: `OpenAI request failed (${response.status}).`,
+				message: detail
+					? `OpenAI request failed (${response.status}): ${detail}`
+					: `OpenAI request failed (${response.status}).`,
 			};
 		}
 
