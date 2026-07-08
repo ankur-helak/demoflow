@@ -19,6 +19,7 @@ import { ScriptPolishService } from "../native-bridge/services/scriptPolishServi
 import { SystemService } from "../native-bridge/services/systemService";
 import { TranscriptionService } from "../native-bridge/services/transcriptionService";
 import { TranscriptService } from "../native-bridge/services/transcriptService";
+import { TtsService } from "../native-bridge/services/ttsService";
 import { VoiceoverService } from "../native-bridge/services/voiceoverService";
 import { NativeBridgeStateStore } from "../native-bridge/store";
 
@@ -140,6 +141,7 @@ export function registerNativeBridgeHandlers(context: NativeBridgeContext) {
 	const scriptPolishService = new ScriptPolishService({ keyStore: openAiKeyStore });
 	const docExportService = new DocExportService({ keyStore: openAiKeyStore });
 	const transcriptionService = new TranscriptionService({ keyStore: openAiKeyStore });
+	const ttsService = new TtsService({ keyStore: openAiKeyStore });
 	const systemService = new SystemService({
 		store,
 		getPlatform: () => platform,
@@ -381,6 +383,26 @@ export function registerNativeBridgeHandlers(context: NativeBridgeContext) {
 								requestId,
 								"UNSUPPORTED_ACTION",
 								`Unsupported transcription action: ${action}`,
+							);
+					}
+				}
+
+				case "tts": {
+					const action = request.action as string;
+					switch (request.action) {
+						case "synthesize":
+							return createSuccessResponse(
+								requestId,
+								await ttsService.synthesize(request.payload.text, {
+									voice: request.payload.voice,
+									speed: request.payload.speed,
+								}),
+							);
+						default:
+							return createErrorResponse(
+								requestId,
+								"UNSUPPORTED_ACTION",
+								`Unsupported tts action: ${action}`,
 							);
 					}
 				}

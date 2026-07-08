@@ -409,6 +409,12 @@ export type NativeBridgeRequest =
 			action: "transcribeChunk";
 			payload: { wav: ArrayBuffer; language?: string };
 			requestId?: string;
+	  }
+	| {
+			domain: "tts";
+			action: "synthesize";
+			payload: { text: string; voice: string; speed: number };
+			requestId?: string;
 	  };
 
 export type NativeBridgeEventName =
