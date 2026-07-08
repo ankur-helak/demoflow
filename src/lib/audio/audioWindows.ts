@@ -25,11 +25,9 @@ export function planAudioWindows(
 	}
 	const windows: AudioWindow[] = [];
 	for (let start = 0; start < totalSamples; start += stepSamples) {
-		windows.push({
-			startSample: start,
-			endSample: Math.min(totalSamples, start + windowSamples),
-			offsetSec: start / sampleRate,
-		});
+		const endSample = Math.min(totalSamples, start + windowSamples);
+		windows.push({ startSample: start, endSample, offsetSec: start / sampleRate });
+		if (endSample >= totalSamples) break;
 	}
 	return windows;
 }
