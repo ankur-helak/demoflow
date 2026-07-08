@@ -107,13 +107,16 @@ resources, handling `.asar` unpacking). This is why capture features differ by O
   (past/present/future). Pure rendering math lives in `video-editor/videoPlayback/`.
 - `src/lib/` is the core engine: `exporter/` (the MP4/GIF pipeline — `VideoExporter`,
   `FrameRenderer`, `muxer`, decoders, built on `pixi.js`, `mediabunny`, `mp4box`, WebCodecs),
-  `captioning/` (on-device transcription via `@xenova/transformers` in a worker), `cursor/`
-  (smoothing/themes). Classes for stateful pipelines, pure functions for transforms.
+  `transcription/` (cloud STT via OpenAI `whisper-1`), `captioning/` (caption layout and
+  generation), `cursor/` (smoothing/themes). Classes for stateful pipelines, pure functions for
+  transforms.
 
-**On-device captioning gotcha (Vite).** `@xenova/transformers` statically imports Node
-`fs`/`path`/`url` and `onnxruntime-node`. `vite.config.ts` aliases these to stubs in
-`src/lib/vite-stubs/` so the renderer bundle stays web-only, and the captioning worker uses
-`format: "es"` (it code-splits via dynamic import). Don't remove those aliases.
+**On-device TTS gotcha (Vite).** Speech-to-text now runs on cloud `whisper-1`; the Vite
+transformers stubs in `src/lib/vite-stubs/` remain ONLY for Kokoro (`@huggingface/transformers`)
+until a later plan removes them. `@huggingface/transformers` statically imports Node
+`fs`/`path`/`url` and `onnxruntime-node`. `vite.config.ts` aliases these to stubs so the renderer
+bundle stays web-only, and the TTS worker uses `format: "es"` (it code-splits via dynamic import).
+Don't remove those aliases.
 
 **Production build strips logs.** `vite.config.ts` sets terser `drop_console` and drops
 `console.log`/`console.debug` — so logging meant to survive in prod must use `console.warn`/

@@ -2,7 +2,7 @@
  * Web Worker running in-browser Kokoro TTS off the renderer's main thread. The
  * model is loaded once (cached) and reused across many synthesis requests, each
  * correlated by `id` — reloading the ~92 MB model per sentence would be far too
- * slow. Mirrors src/lib/captioning/transcribe.worker.ts.
+ * slow. Uses @huggingface/transformers (Kokoro).
  */
 
 import type { KokoroTTS } from "kokoro-js";

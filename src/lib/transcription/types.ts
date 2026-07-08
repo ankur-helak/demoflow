@@ -3,7 +3,8 @@ import type { CaptionSegment } from "@/lib/captioning";
 
 /**
  * Schema version stamped into cached transcripts so the cache can be invalidated on change.
- * Bumped to 3: transcription moved to cloud whisper-1; on-device-model caches must regenerate.
+ * v1→v2: transcription repairs Whisper's hallucinated off-the-end tail.
+ * v2→v3: transcription moved to cloud whisper-1; on-device-model caches must regenerate.
  */
 export const TRANSCRIPT_SCHEMA_VERSION = 3;
 

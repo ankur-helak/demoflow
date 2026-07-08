@@ -27,14 +27,14 @@ This is the **React renderer**. The authoritative conventions guide is
   `ShortcutsContext`); don't add a store to avoid prop-drilling.
 - `lib/` — the core engine: `exporter/` (MP4/GIF pipeline via WebCodecs / `pixi.js` /
   `mediabunny` / `mp4box`; includes voiceover replace-mode audio path via
-  `synthesizeVoiceoverTrack`), `captioning/` (on-device `@xenova/transformers` in a worker — see the
-  Vite stubs in `lib/vite-stubs/`), `transcription/` (provider-abstracted transcript generation
-  wrapping `captioning/`; Whisper default, cached per-video via the native bridge), `cursor/`,
-  `voiceover/` (`layoutVoiceover` output-time alignment consumed by preview + export; shared
-  `bed.ts` mono-bed builder; `captionsFromScript` projects script→caption regions anchored at source
-  time, consumed via `computeEffectiveAnnotationRegions` to link captions to voiceover), `script/`
-  (OpenAI script-polish pure helpers: budget math, tone presets, response validation). Classes for
-  stateful pipelines, pure functions for transforms.
+  `synthesizeVoiceoverTrack`), `captioning/` (caption layout and generation — no longer contains
+  on-device STT; see `transcription/` for that), `transcription/` (provider-abstracted transcript
+  generation; default provider is now `whisperCloud`, which calls OpenAI `whisper-1` via the native
+  bridge — cached per-video), `cursor/`, `voiceover/` (`layoutVoiceover` output-time alignment
+  consumed by preview + export; shared `bed.ts` mono-bed builder; `captionsFromScript` projects
+  script→caption regions anchored at source time, consumed via `computeEffectiveAnnotationRegions`
+  to link captions to voiceover), `script/` (OpenAI script-polish pure helpers: budget math, tone
+  presets, response validation). Classes for stateful pipelines, pure functions for transforms.
 - `native/` — the renderer **facade for the native bridge** (`client.ts`, `contracts.ts`). Call
   through `nativeBridgeClient.*` (includes `nativeBridgeClient.transcript.*` for transcript cache +
   caption drafts), not raw IPC.

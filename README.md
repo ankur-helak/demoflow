@@ -51,7 +51,7 @@ Screen Studio is an awesome product and this is definitely not a 1:1 clone. If y
 - AI voiceover: generate natural-sounding narration entirely on-device from a script — no cloud, works offline.
 - AI script polish (optional, cloud): rewrite the transcript with OpenAI using your own API key — per-segment and in place, so voiceover and captions stay in sync. Key stored encrypted on-device; only the text is sent.
 - AI doc export (optional, cloud): turn a recording into a visual product walkthrough (self-contained HTML + PDF) with interaction-anchored steps and composited screenshots, via a multimodal OpenAI call using your own key.
-- Automatic captions, generated on-device with no upload (works offline), and optionally linked to the AI voiceover so the on-screen text stays in sync with the narration.
+- Automatic captions (requires an OpenAI API key for transcription via `whisper-1`), optionally linked to the AI voiceover so the on-screen text stays in sync with the narration.
 - Wallpapers, solid colors, gradients, or your own background image.
 - Motion blur.
 - Crop, trim, and per-segment speed control on the timeline.
