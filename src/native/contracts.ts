@@ -399,6 +399,12 @@ export type NativeBridgeRequest =
 				videoPath?: string;
 			};
 			requestId?: string;
+	  }
+	| {
+			domain: "transcription";
+			action: "transcribeChunk";
+			payload: { wav: ArrayBuffer; language?: string };
+			requestId?: string;
 	  };
 
 export type NativeBridgeEventName =

@@ -17,6 +17,7 @@ import { OpenAiKeyStore } from "../native-bridge/services/openAiKeyStore";
 import { ProjectService } from "../native-bridge/services/projectService";
 import { ScriptPolishService } from "../native-bridge/services/scriptPolishService";
 import { SystemService } from "../native-bridge/services/systemService";
+import { TranscriptionService } from "../native-bridge/services/transcriptionService";
 import { TranscriptService } from "../native-bridge/services/transcriptService";
 import { VoiceoverService } from "../native-bridge/services/voiceoverService";
 import { NativeBridgeStateStore } from "../native-bridge/store";
@@ -138,6 +139,7 @@ export function registerNativeBridgeHandlers(context: NativeBridgeContext) {
 	});
 	const scriptPolishService = new ScriptPolishService({ keyStore: openAiKeyStore });
 	const docExportService = new DocExportService({ keyStore: openAiKeyStore });
+	const transcriptionService = new TranscriptionService({ keyStore: openAiKeyStore });
 	const systemService = new SystemService({
 		store,
 		getPlatform: () => platform,
@@ -360,6 +362,25 @@ export function registerNativeBridgeHandlers(context: NativeBridgeContext) {
 								requestId,
 								"UNSUPPORTED_ACTION",
 								`Unsupported docExport action: ${action}`,
+							);
+					}
+				}
+
+				case "transcription": {
+					const action = request.action as string;
+					switch (request.action) {
+						case "transcribeChunk":
+							return createSuccessResponse(
+								requestId,
+								await transcriptionService.transcribeChunk(request.payload.wav, {
+									language: request.payload.language,
+								}),
+							);
+						default:
+							return createErrorResponse(
+								requestId,
+								"UNSUPPORTED_ACTION",
+								`Unsupported transcription action: ${action}`,
 							);
 					}
 				}

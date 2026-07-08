@@ -17,6 +17,7 @@ import {
 	type ScriptPolishResult,
 	type SystemCapabilities,
 	type TranscriptCacheResult,
+	type TranscriptionResult,
 	type VoiceoverClipResult,
 } from "./contracts";
 
@@ -156,6 +157,14 @@ export const nativeBridgeClient = {
 				domain: "transcript",
 				action: "clearCaptionDraft",
 				payload: { sourcePath },
+			}),
+	},
+	transcription: {
+		transcribeChunk: (wav: ArrayBuffer, opts: { language?: string }) =>
+			requireNativeBridgeData<TranscriptionResult>({
+				domain: "transcription",
+				action: "transcribeChunk",
+				payload: { wav, language: opts.language },
 			}),
 	},
 	voiceover: {
