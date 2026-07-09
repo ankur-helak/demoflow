@@ -111,10 +111,13 @@ resources, handling `.asar` unpacking). This is why capture features differ by O
   generation), `cursor/` (smoothing/themes). Classes for stateful pipelines, pure functions for
   transforms.
 
-**Cloud TTS/STT (no on-device models).** Captions (whisper-1) and AI voiceover
-(`gpt-4o-mini-tts`) now run through the OpenAI cloud via the native bridge; the
-on-device Kokoro/transformers engines and their Vite stubs/aliases were removed.
-The renderer bundle is plain web (only the `@` alias remains in `vite.config.ts`).
+**Cloud TTS/STT/translation (no on-device models).** Captions (`whisper-1`), AI voiceover
+(`gpt-4o-mini-tts`), translation (`gpt-4o-mini`), and doc export (`gpt-4o-mini`) all run through
+the OpenAI cloud via the native bridge (domains: `transcription`, `tts`, `translation`,
+`docExport`). A project-wide output-language selector (15 languages in `src/lib/localization/`)
+drives one-click localize: translate → dub → re-caption. The on-device Kokoro/transformers engines
+and their Vite stubs/aliases were removed. The renderer bundle is plain web (only the `@` alias
+remains in `vite.config.ts`).
 
 **Production build strips logs.** `vite.config.ts` sets terser `drop_console` and drops
 `console.log`/`console.debug` — so logging meant to survive in prod must use `console.warn`/

@@ -32,7 +32,8 @@ This is the **React renderer**. The authoritative conventions guide is
   generation; default provider is now `whisperCloud`, which calls OpenAI `whisper-1` via the native
   bridge — cached per-video), `tts/` (cloud voiceover synthesis: `openAiTtsProvider` calls
   `gpt-4o-mini-tts` via the native bridge, `pcm` converter for int16→Float32, `voices` =
-  OpenAI's 13), `cursor/`, `voiceover/` (`layoutVoiceover` output-time alignment consumed by
+  OpenAI's 13), `localization/` (content-language table + dub-caption alignment via whisper-1),
+  `cursor/`, `voiceover/` (`layoutVoiceover` output-time alignment consumed by
   preview + export; shared `bed.ts` mono-bed builder; `captionsFromScript` projects
   script→caption regions anchored at source time, consumed via `computeEffectiveAnnotationRegions`
   to link captions to voiceover), `script/` (OpenAI script-polish pure helpers: budget math, tone
@@ -42,9 +43,10 @@ This is the **React renderer**. The authoritative conventions guide is
   caption drafts), not raw IPC.
 - `hooks/` (`useXxx`, including `useTranscript` for auto-generating + caching transcripts on video
   load, `useClipAudition` for standalone single-clip audition, `useVoiceoverPlayback` for
-  timeline-synced voiceover preview), `utils/`, `i18n/`, `assets/`. Editor state includes a
-  `captions` slice (global style, position, size, min/max words per caption) used when voiceover is
-  enabled.
+  timeline-synced voiceover preview, `useLocalization` for one-click translate → dub → re-caption),
+  `utils/`, `i18n/`, `assets/`. Editor state includes a `captions` slice (global style, position,
+  size, min/max words per caption) and `outputLanguage` (project-wide content-language selection
+  surfaced by `OutputLanguageSelect` in the header; default `"source"` = Original).
 
 ## Conventions worth remembering
 

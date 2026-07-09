@@ -21,9 +21,10 @@
 This fork builds on upstream OpenScreen with on-device narration + captioning, cloud AI script polishing, and macOS packaging fixes:
 
 - **AI script polish (cloud, bring-your-own-key)** — rewrite your recorded narration with OpenAI: pick a tone and each transcript segment is polished in place, so your AI voiceover, script-linked captions, and timeline follow automatically. Per-segment revert and full undo are supported. Your API key is stored encrypted on-device and only the segment text is sent — never audio or video.
-- **AI voiceover (cloud, bring-your-own-key)** — generate natural-sounding narration from a script using OpenAI `gpt-4o-mini-tts`. Requires an OpenAI API key (same encrypted key as script polish/doc export/captions); with per-segment audition, timeline-synced preview, and export.
-- **AI doc export (cloud, bring-your-own-key)** — turn a recording into a Trupeer-style visual walkthrough: interaction-anchored steps with composited screenshots, written by a multimodal OpenAI call (vision + transcript) and saved as a self-contained HTML file (plus PDF). Shares your encrypted OpenAI key with script polish; only the transcript and screenshots are sent — never audio or video.
+- **AI voiceover (cloud, bring-your-own-key)** — generate natural-sounding narration from a script using OpenAI `gpt-4o-mini-tts`. Requires an OpenAI API key (same encrypted key as script polish/doc export/captions/translation); with per-segment audition, timeline-synced preview, and export.
+- **AI doc export (cloud, bring-your-own-key)** — turn a recording into a Trupeer-style visual walkthrough: interaction-anchored steps with composited screenshots, written by a multimodal OpenAI call (vision + transcript) and saved as a self-contained HTML file (plus PDF). Shares your encrypted OpenAI key with script polish; only the transcript and screenshots are sent — never audio or video. Supports localization into any of the 15 content languages.
 - **Script-linked captions** — on-screen captions derive from the voiceover script and stay in sync with the narration, styled by one global caption style.
+- **Multilingual localization (cloud, bring-your-own-key)** — localize captions, voiceover, and doc export into 15 content languages (English, Spanish, Simplified Chinese, Hindi, Portuguese (Brazil), French, German, Japanese, Arabic, Russian, Italian, Korean, Indonesian, Turkish, Vietnamese) via the header "Output language" selector. One-click translate → dub → re-caption using OpenAI (same encrypted key). Requires an OpenAI API key for translation, dubbing, and caption re-transcription.
 - **macOS fixes** — the app now shows in the Dock and owns the menu bar (previously ran as an accessory app with neither), and captions/voiceover no longer drop the last few seconds of long (~2 min+) recordings.
 
 📦 **Download:** [macOS DMGs on the Releases page](https://github.com/ankur-helak/openscreen/releases/latest) — Apple Silicon & Intel.
@@ -48,9 +49,10 @@ Screen Studio is an awesome product and this is definitely not a 1:1 clone. If y
 - Webcam overlay with picture-in-picture, drag-to-position, mirroring, and shape options.
 - Auto or manual zooms with adjustable depth, duration, easing, and pixel-precise position; auto-zoom follows your cursor as you work.
 - Custom cursor size, smoothing, and click effects, with cursor themes and post-recording path smoothing.
-- AI voiceover (cloud, bring-your-own-key): generate natural-sounding narration using OpenAI `gpt-4o-mini-tts` — requires an OpenAI API key (same encrypted key as script polish/doc export/captions).
+- AI voiceover (cloud, bring-your-own-key): generate natural-sounding narration using OpenAI `gpt-4o-mini-tts` — requires an OpenAI API key (same encrypted key as script polish/doc export/captions/translation).
 - AI script polish (cloud, bring-your-own-key): rewrite the transcript with OpenAI using your own API key — per-segment and in place, so voiceover and captions stay in sync. Key stored encrypted on-device; only the text is sent.
-- AI doc export (cloud, bring-your-own-key): turn a recording into a visual product walkthrough (self-contained HTML + PDF) with interaction-anchored steps and composited screenshots, via a multimodal OpenAI call using your own key.
+- AI doc export (cloud, bring-your-own-key): turn a recording into a visual product walkthrough (self-contained HTML + PDF) with interaction-anchored steps and composited screenshots, via a multimodal OpenAI call using your own key. Supports localization into any of the 15 content languages.
+- Multilingual localization (cloud, bring-your-own-key): localize captions, voiceover, and doc export into 15 content languages via the header "Output language" selector. One-click translate → dub → re-caption using OpenAI (requires an OpenAI API key).
 - Automatic captions (requires an OpenAI API key for transcription via `whisper-1`), optionally linked to the AI voiceover so the on-screen text stays in sync with the narration.
 - Wallpapers, solid colors, gradients, or your own background image.
 - Motion blur.

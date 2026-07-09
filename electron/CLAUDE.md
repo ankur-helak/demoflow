@@ -37,14 +37,17 @@ renderer. Authoritative conventions live in [`../docs/coding-style.md`](../docs/
      drafts under `userData/transcripts/` and `userData/caption-drafts/`, keyed by a video stat
      signature), `transcription` (`services/transcriptionService.ts` — main-process OpenAI
      `whisper-1` call for cloud speech-to-text; shares `OpenAiKeyStore` with `scriptPolish`,
-     `docExport`, and `tts`), `scriptPolish` (`services/scriptPolishService.ts` — main-process
-     OpenAI call for voiceover script polishing; BYO-key model with safeStorage-backed key
-     persistence; renderer only learns `hasKey`), `docExport` (`services/docExportService.ts` —
+     `docExport`, `tts`, and `translation`), `scriptPolish` (`services/scriptPolishService.ts` —
+     main-process OpenAI call for voiceover script polishing; BYO-key model with safeStorage-backed
+     key persistence; renderer only learns `hasKey`), `docExport` (`services/docExportService.ts` —
      main-process multimodal OpenAI call (vision + transcript) that turns a recording into a
      self-contained HTML + PDF walkthrough; shares the OpenAI key with `scriptPolish` via
-     `OpenAiKeyStore`), and `tts` (`services/ttsService.ts` — main-process OpenAI
-     `gpt-4o-mini-tts` call for cloud voiceover synthesis; returns raw 24 kHz 16-bit PCM; shares
-     `OpenAiKeyStore` with `transcription`/`scriptPolish`/`docExport`).
+     `OpenAiKeyStore`; now takes an optional `language` for localized headings and body),
+     `translation` (`services/translationService.ts` — main-process OpenAI `gpt-4o-mini` call that
+     translates voiceover script segments id-for-id into a target language; shares `OpenAiKeyStore`
+     with `transcription`/`tts`/`scriptPolish`/`docExport`), and `tts` (`services/ttsService.ts` —
+     main-process OpenAI `gpt-4o-mini-tts` call for cloud voiceover synthesis; returns raw 24 kHz
+     16-bit PCM; shares `OpenAiKeyStore` with `transcription`/`scriptPolish`/`docExport`/`translation`).
    - Platform dispatch via a `factory.ts` switching on `process.platform`
      (`win32` → WGC, `darwin` → ScreenCaptureKit, else telemetry-only fallback).
    - Contracts are shared in `../src/native/contracts.ts`; renderer calls
