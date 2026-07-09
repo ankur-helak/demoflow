@@ -24,6 +24,7 @@ import { useI18n, useScopedT } from "@/contexts/I18nContext";
 import { useShortcuts } from "@/contexts/ShortcutsContext";
 import { useDocExport } from "@/hooks/useDocExport";
 import { INITIAL_EDITOR_STATE, useEditorHistory } from "@/hooks/useEditorHistory";
+import { useLocalization } from "@/hooks/useLocalization";
 import { useScriptPolish } from "@/hooks/useScriptPolish";
 import { useTranscript } from "@/hooks/useTranscript";
 import { useVoiceover } from "@/hooks/useVoiceover";
@@ -50,6 +51,7 @@ import {
 	VideoExporter,
 } from "@/lib/exporter";
 import { computeFrameStepTime } from "@/lib/frameStep";
+import { isSourceLanguage } from "@/lib/localization/languages";
 import type { CursorCaptureMode, ProjectMedia } from "@/lib/recordingSession";
 import { matchesShortcut } from "@/lib/shortcuts";
 import {
@@ -65,7 +67,7 @@ import {
 } from "@/lib/voiceover/captionsFromScript";
 import { type LayoutClipInput, layoutVoiceover } from "@/lib/voiceover/layout";
 import { segmentTranscript } from "@/lib/voiceover/segmentation";
-import type { VoiceoverConfig } from "@/lib/voiceover/types";
+import type { VoiceoverConfig, VoiceoverSegment } from "@/lib/voiceover/types";
 import { BackgroundLoadError } from "@/lib/wallpaper";
 import { nativeBridgeClient, useCursorRecordingData, useCursorTelemetry } from "@/native";
 import type { NativePlatform } from "@/native/contracts";
@@ -355,6 +357,26 @@ export default function VideoEditor() {
 		[pushState],
 	);
 
+	const applyLocalizedScript = useCallback(
+		(segments: VoiceoverSegment[]) =>
+			pushState((prev) => ({ voiceover: { ...prev.voiceover, enabled: true, segments } })),
+		[pushState],
+	);
+
+	const applyDubCaptions = useCallback(
+		(result: { regions: AnnotationRegion[]; nextNumericId: number; nextZIndex: number }) => {
+			pushState((prev) => ({
+				annotationRegions: [
+					...prev.annotationRegions.filter((r) => r.annotationSource !== "auto-caption"),
+					...result.regions,
+				],
+			}));
+			nextAnnotationIdRef.current = result.nextNumericId;
+			nextAnnotationZIndexRef.current = result.nextZIndex;
+		},
+		[pushState],
+	);
+
 	const {
 		statuses: voiceoverStatuses,
 		clips: voiceoverClips,
@@ -362,6 +384,7 @@ export default function VideoEditor() {
 		seedFromTranscript: seedVoiceover,
 		generateSegment: generateVoiceoverSegment,
 		generateAll: generateAllVoiceover,
+		ensureClips: ensureVoiceoverClips,
 	} = useVoiceover({
 		config: voiceover,
 		transcript,
@@ -464,7 +487,48 @@ export default function VideoEditor() {
 		},
 		getOutputLanguage: () => outputLanguage,
 	});
+	const { status: localizationStatus, localize: runLocalization } = useLocalization({
+		outputLanguage,
+		transcript,
+		voiceover,
+		captionLayout: { minWords: captions.minWords, maxWords: captions.maxWords },
+		applyScript: applyLocalizedScript,
+		applyDubCaptions,
+		getAnnotationStart: () => ({
+			numericId: nextAnnotationIdRef.current,
+			zIndex: nextAnnotationZIndexRef.current,
+		}),
+		onNoKey: () => setOpenAiKeyDialogOpen(true),
+	});
 	const [openAiKeyDialogOpen, setOpenAiKeyDialogOpen] = useState(false);
+
+	const configRefForClips = useRef(voiceover);
+	configRefForClips.current = voiceover;
+
+	useEffect(() => {
+		if (localizationStatus.state === "done") {
+			void ensureVoiceoverClips(configRefForClips.current.segments);
+		}
+	}, [localizationStatus.state, ensureVoiceoverClips]);
+
+	useEffect(() => {
+		const s = localizationStatus;
+		const id = "localization-progress";
+		if (s.state === "translating") toast.loading(t("localization.status.translating"), { id });
+		else if (s.state === "synthesizing")
+			toast.loading(
+				t("localization.status.synthesizing", {
+					done: String(s.done + 1),
+					total: String(s.total),
+				}),
+				{ id },
+			);
+		else if (s.state === "aligning") toast.loading(t("localization.status.aligning"), { id });
+		else if (s.state === "done") toast.success(t("localization.status.done"), { id });
+		else if (s.state === "error" && s.code !== "no-key")
+			toast.error(t("localization.status.failed"), { id, description: s.message });
+		else toast.dismiss(id);
+	}, [localizationStatus, t]);
 
 	// Seed the script the first time voiceover is enabled with an empty script and a ready transcript.
 	useEffect(() => {
@@ -513,6 +577,7 @@ export default function VideoEditor() {
 	}, [voiceover.enabled, voiceover.segments, voiceoverStatuses, annotationRegions, captions]);
 
 	const captionsLinked =
+		isSourceLanguage(outputLanguage) &&
 		voiceover.enabled &&
 		derivedVoiceoverCaptions.length > 0 &&
 		annotationRegions.some((r) => r.annotationSource === "auto-caption");
@@ -2831,6 +2896,21 @@ export default function VideoEditor() {
 						value={outputLanguage}
 						onChange={(code) => pushState({ outputLanguage: code })}
 					/>
+					{!isSourceLanguage(outputLanguage) ? (
+						<button
+							type="button"
+							onClick={() => void runLocalization()}
+							disabled={
+								localizationStatus.state === "translating" ||
+								localizationStatus.state === "synthesizing" ||
+								localizationStatus.state === "aligning"
+							}
+							className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-white/50 hover:text-white/90 hover:bg-white/[0.08] transition-all duration-150 text-[11px] font-medium disabled:opacity-40"
+						>
+							<Languages size={14} />
+							{t("localization.localize")}
+						</button>
+					) : null}
 					<button
 						type="button"
 						onClick={() => setShowNewRecordingDialog(true)}
