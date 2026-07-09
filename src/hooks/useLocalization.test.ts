@@ -21,10 +21,12 @@ vi.mock("@/lib/localization/dubCaptions", () => ({
 }));
 
 import { alignDubCaptions } from "@/lib/localization/dubCaptions";
+import { synthesizeVoiceoverClip } from "@/lib/voiceover/synthesizeClip";
 import { nativeBridgeClient } from "@/native/client";
 import { useLocalization } from "./useLocalization";
 
 const translate = nativeBridgeClient.translation.translate as unknown as ReturnType<typeof vi.fn>;
+const synthClip = synthesizeVoiceoverClip as unknown as ReturnType<typeof vi.fn>;
 
 const baseVoiceover = {
 	enabled: false,
@@ -52,6 +54,8 @@ function makeParams(overrides = {}) {
 		},
 		voiceover: baseVoiceover,
 		captionLayout: { minWords: 2, maxWords: 7 },
+		trims: [],
+		speedRegions: [],
 		applyScript: vi.fn(),
 		applyDubCaptions: vi.fn(),
 		getAnnotationStart: () => ({ numericId: 1, zIndex: 0 }),
@@ -158,5 +162,36 @@ describe("useLocalization", () => {
 			{ id: "vo-2", text: "How are you?" },
 		]);
 		expect(result.current.status.state).toBe("done");
+	});
+
+	it("anchors dub captions to the sequenced audio layout, not raw source starts (fixes overlap)", async () => {
+		translate.mockResolvedValue({
+			success: true,
+			results: [
+				{ id: "vo-1", text: "Hola" },
+				{ id: "vo-2", text: "mundo" },
+			],
+		});
+		// Both dubs run 5s — far longer than the 1s original gap between vo-1 (0ms) and vo-2
+		// (1000ms), so vo-2 must be pushed AFTER vo-1 rather than overlapping it.
+		synthClip.mockResolvedValue({
+			key: "k",
+			pcm: new Float32Array([0.1, 0.2]),
+			sampleRate: 24000,
+			durationMs: 5000,
+		});
+		const params = makeParams();
+		const { result } = renderHook(() => useLocalization(params));
+		await act(async () => {
+			await result.current.localize();
+		});
+		const clipsArg = (alignDubCaptions as ReturnType<typeof vi.fn>).mock.calls[0][0] as {
+			id: string;
+			anchorMs: number;
+		}[];
+		const anchorById = Object.fromEntries(clipsArg.map((c) => [c.id, c.anchorMs]));
+		expect(anchorById["vo-1"]).toBe(0);
+		// vo-2 nudged to prevEnd + gap = 0 + 5000 + 40 (DEFAULT_GAP_MS), NOT its raw 1000ms source start.
+		expect(anchorById["vo-2"]).toBe(5040);
 	});
 });

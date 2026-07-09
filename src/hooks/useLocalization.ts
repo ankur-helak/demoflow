@@ -1,10 +1,11 @@
 import { useCallback, useRef, useState } from "react";
-import type { AnnotationRegion } from "@/components/video-editor/types";
+import type { AnnotationRegion, SpeedRegion, TrimRegion } from "@/components/video-editor/types";
 import { alignDubCaptions } from "@/lib/localization/dubCaptions";
 import { getLocalizationLanguage, isSourceLanguage } from "@/lib/localization/languages";
 import type { Transcript } from "@/lib/transcription";
 import { getOpenAiTtsProvider } from "@/lib/tts/openAiTtsProvider";
 import type { TtsProvider } from "@/lib/tts/provider";
+import { layoutVoiceover } from "@/lib/voiceover/layout";
 import { segmentTranscript } from "@/lib/voiceover/segmentation";
 import { synthesizeVoiceoverClip } from "@/lib/voiceover/synthesizeClip";
 import type { VoiceoverConfig, VoiceoverSegment } from "@/lib/voiceover/types";
@@ -24,6 +25,12 @@ export interface UseLocalizationParams {
 	transcript: Transcript | null;
 	voiceover: VoiceoverConfig;
 	captionLayout: { minWords: number; maxWords: number };
+	/**
+	 * Editor timeline edits, so dub captions can be anchored to the SAME output-time placement
+	 * (`layoutVoiceover`) the preview/export audio uses — not raw source starts.
+	 */
+	trims: TrimRegion[];
+	speedRegions: SpeedRegion[];
 	/** Write the translated script into voiceover state (enables voiceover). */
 	applyScript: (segments: VoiceoverSegment[]) => void;
 	/** Replace auto-caption regions with the dub-aligned ones + advance the id/z counters. */
@@ -111,7 +118,10 @@ export function useLocalization(params: UseLocalizationParams): UseLocalizationR
 			p.applyScript(segments);
 
 			// 2) Dub each translated segment (cache-aware).
-			const clips: { id: string; anchorMs: number; pcm: Float32Array; sampleRate: number }[] = [];
+			const synthById: Record<
+				string,
+				{ audioKey: string; durationMs: number; pcm: Float32Array; sampleRate: number }
+			> = {};
 			for (let i = 0; i < segments.length; i++) {
 				if (controller.signal.aborted) {
 					setStatus({ state: "idle" });
@@ -124,16 +134,38 @@ export function useLocalization(params: UseLocalizationParams): UseLocalizationR
 					provider,
 					{ signal: controller.signal },
 				);
-				clips.push({
-					id: seg.id,
-					anchorMs: seg.sourceStartMs,
+				synthById[seg.id] = {
+					audioKey: clip.key,
+					durationMs: clip.durationMs,
 					pcm: clip.pcm,
 					sampleRate: clip.sampleRate,
-				});
+				};
 			}
 
-			// 3) Align captions from the dub.
+			// 3) Align captions from the dub — anchored to the SAME output-time placement the
+			// preview/export audio uses. `layoutVoiceover` maps each clip through trims/speed and
+			// sequences them end-to-end (no overlap), so captions land exactly where the dubbed
+			// voice plays. Anchoring to raw sourceStartMs would drift and overlap whenever a
+			// translated clip runs longer than its original slot.
 			setStatus({ state: "aligning" });
+			const placed = layoutVoiceover({
+				segments,
+				clipsById: Object.fromEntries(
+					Object.entries(synthById).map(([id, c]) => [
+						id,
+						{ audioKey: c.audioKey, durationMs: c.durationMs },
+					]),
+				),
+				trims: p.trims,
+				speedRegions: p.speedRegions,
+			});
+			const clips = placed.map((pc) => ({
+				id: pc.segmentId,
+				anchorMs: pc.startMs,
+				pcm: synthById[pc.segmentId].pcm,
+				sampleRate: synthById[pc.segmentId].sampleRate,
+			}));
+
 			const start = p.getAnnotationStart();
 			const aligned = await alignDubCaptions(clips, {
 				whisperCode: lang.whisperCode,

@@ -492,6 +492,8 @@ export default function VideoEditor() {
 		transcript,
 		voiceover,
 		captionLayout: { minWords: captions.minWords, maxWords: captions.maxWords },
+		trims: trimRegions,
+		speedRegions,
 		applyScript: applyLocalizedScript,
 		applyDubCaptions,
 		getAnnotationStart: () => ({
