@@ -4,6 +4,7 @@ import { getOpenAiTtsProvider } from "@/lib/tts/openAiTtsProvider";
 import type { TtsProvider } from "@/lib/tts/provider";
 import { computeAudioKey } from "@/lib/voiceover/audioKey";
 import { segmentTranscript } from "@/lib/voiceover/segmentation";
+import { synthesizeVoiceoverClip } from "@/lib/voiceover/synthesizeClip";
 import type { SegmentSynthStatus, VoiceoverConfig, VoiceoverSegment } from "@/lib/voiceover/types";
 import { nativeBridgeClient } from "@/native/client";
 
@@ -20,6 +21,7 @@ export interface UseVoiceoverResult {
 	seedFromTranscript: () => void;
 	generateSegment: (id: string) => Promise<void>;
 	generateAll: () => Promise<void>;
+	ensureClips: (segments: VoiceoverSegment[]) => Promise<Record<string, ResolvedClip>>;
 }
 
 function durationMsOf(pcmLength: number, sampleRate: number): number {
@@ -130,6 +132,53 @@ export function useVoiceover(params: {
 		}
 	}, [generateSegment]);
 
+	const ensureClips = useCallback(
+		async (segments: VoiceoverSegment[]): Promise<Record<string, ResolvedClip>> => {
+			const cfg = configRef.current;
+			const out: Record<string, ResolvedClip> = {};
+			setStatuses((prev) => {
+				const next: Record<string, SegmentSynthStatus> = { ...prev };
+				for (const s of segments)
+					if (next[s.id]?.state !== "ready") next[s.id] = { state: "queued" };
+				statusesRef.current = next;
+				return next;
+			});
+			for (const seg of segments) {
+				setStatuses((prev) => {
+					const next: Record<string, SegmentSynthStatus> = {
+						...prev,
+						[seg.id]: { state: "synthesizing" },
+					};
+					statusesRef.current = next;
+					return next;
+				});
+				try {
+					const clip = await synthesizeVoiceoverClip(
+						{ text: seg.text, voice: cfg.voice, speed: cfg.speed },
+						providerRef.current,
+					);
+					const resolved: ResolvedClip = {
+						pcm: clip.pcm,
+						sampleRate: clip.sampleRate,
+						durationMs: clip.durationMs,
+					};
+					setClips((prev) => ({ ...prev, [clip.key]: resolved }));
+					setStatuses((prev) => ({
+						...prev,
+						[seg.id]: { state: "ready", audioKey: clip.key, durationMs: clip.durationMs },
+					}));
+					out[seg.id] = resolved;
+				} catch (error) {
+					const message = error instanceof Error ? error.message : String(error);
+					setStatuses((prev) => ({ ...prev, [seg.id]: { state: "error", message } }));
+					throw error;
+				}
+			}
+			return out;
+		},
+		[],
+	);
+
 	// Resolve each segment against the cache when the script/voice/speed changes.
 	// Cache hit → ready (+ decoded clip); miss → idle (awaiting explicit generation).
 	// Reads statusesRef without listing it as a dep to avoid re-running on every status change.
@@ -169,5 +218,13 @@ export function useVoiceover(params: {
 		// Re-resolve when the segments, voice, or speed change.
 	}, [config.segments, config.voice, config.speed]);
 
-	return { statuses, clips, audioKeyFor, seedFromTranscript, generateSegment, generateAll };
+	return {
+		statuses,
+		clips,
+		audioKeyFor,
+		seedFromTranscript,
+		generateSegment,
+		generateAll,
+		ensureClips,
+	};
 }

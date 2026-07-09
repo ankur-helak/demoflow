@@ -248,4 +248,31 @@ describe("useVoiceover", () => {
 		expect(result.current.statuses["vo-1"].state).toBe("ready");
 		expect(result.current.statuses["vo-2"].state).toBe("ready");
 	});
+
+	it("ensureClips synthesizes each segment and returns clips keyed by segment id", async () => {
+		const config: VoiceoverConfig = {
+			...DEFAULT_VOICEOVER_CONFIG,
+			enabled: true,
+			engine: "openai-cloud",
+			voice: "alloy",
+			speed: 1,
+			segments: [
+				{ id: "vo-1", text: "one", sourceStartMs: 0, sourceEndMs: 1000 },
+				{ id: "vo-2", text: "two", sourceStartMs: 1000, sourceEndMs: 2000 },
+			],
+		};
+		const { result } = renderHook(() =>
+			useVoiceover({ config, transcript: null, onChange: vi.fn(), provider: fakeProvider() }),
+		);
+		let clips: Record<string, { pcm: Float32Array; sampleRate: number; durationMs: number }> = {};
+		await act(async () => {
+			clips = await result.current.ensureClips([
+				{ id: "vo-1", text: "one", sourceStartMs: 0, sourceEndMs: 1000 },
+				{ id: "vo-2", text: "two", sourceStartMs: 1000, sourceEndMs: 2000 },
+			]);
+		});
+		expect(Object.keys(clips)).toEqual(["vo-1", "vo-2"]);
+		expect(result.current.statuses["vo-1"].state).toBe("ready");
+		expect(result.current.statuses["vo-2"].state).toBe("ready");
+	});
 });
