@@ -507,7 +507,9 @@ export default function VideoEditor() {
 
 	useEffect(() => {
 		if (localizationStatus.state === "done") {
-			void ensureVoiceoverClips(configRefForClips.current.segments);
+			ensureVoiceoverClips(configRefForClips.current.segments).catch((err) =>
+				console.warn("[VideoEditor] failed to re-resolve voiceover clips after localization:", err),
+			);
 		}
 	}, [localizationStatus.state, ensureVoiceoverClips]);
 

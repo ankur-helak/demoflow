@@ -123,4 +123,40 @@ describe("useLocalization", () => {
 		expect(translate).not.toHaveBeenCalled();
 		expect(result.current.status.state).toBe("idle");
 	});
+
+	it("seeds the script from transcript when voiceover.segments is empty", async () => {
+		translate.mockResolvedValue({
+			success: true,
+			results: [{ id: "vo-1", text: "Bonjour monde." }],
+		});
+		const params = makeParams({
+			voiceover: { ...baseVoiceover, segments: [] },
+			transcript: {
+				segments: [
+					{ startSec: 0, endSec: 1, text: "Hello." },
+					{ startSec: 1.8, endSec: 2.5, text: "How are you?" },
+				],
+				granularity: "word",
+				provider: "p",
+				model: "m",
+				audioDurationSec: 2.5,
+				truncated: false,
+				createdAt: 0,
+				schemaVersion: 3,
+			},
+		});
+		const { result } = renderHook(() => useLocalization(params));
+		await act(async () => {
+			await result.current.localize();
+		});
+		// Should translate the seeded segments (segmentTranscript groups by sentence/gap).
+		const call = translate.mock.calls[0];
+		expect(call[1]).toEqual({ targetLanguage: "Spanish" });
+		// Verify the segments carry vo-1, vo-2, ... ids.
+		expect(call[0]).toEqual([
+			{ id: "vo-1", text: "Hello." },
+			{ id: "vo-2", text: "How are you?" },
+		]);
+		expect(result.current.status.state).toBe("done");
+	});
 });

@@ -34,7 +34,7 @@ All OpenAI calls (translation, dubbing, re-transcription, doc export) share a si
 ## Design decisions (v1)
 
 1. **One-click Localize** — a single button triggers the full pipeline (translate → dub → re-caption) rather than separate manual steps.
-2. **In-place script translation** — translated script segments replace the source script for the current `outputLanguage`. Switching back to "Original" restores the source (via `originalVoiceoverScript` cache). Hand-edited source scripts are not preserved across language switches (carry-forward: lossless restore).
+2. **In-place script translation** — translated script segments replace the source script for the current `outputLanguage`. Switching back to "Original" only sets `outputLanguage="source"` via state; the translated segments remain in place. Restoring the original hand-edited script after localization is not implemented in v1 (the user may Undo to recover the pre-translation state, or "Reset script" to reseed from the transcript).
 3. **Dub captions win** — localized captions are regenerated from the dub audio, not direct-translated from the source captions. This ensures caption timing matches the dubbing.
 4. **Model-provided headings** — doc export heading translations come from the LLM prompt, not a static i18n file (flexibility over byte-for-byte consistency).
 5. **No translation cache** — translation re-runs on each Localize (TTS re-uses the existing voice clip cache). Carry-forward: per-(recording, language) translation sidecar.
@@ -44,7 +44,7 @@ All OpenAI calls (translation, dubbing, re-transcription, doc export) share a si
 - **v1 limitations:**
   - Translation is not cached; re-selecting a language re-translates the script (TTS re-uses cached dub clips).
   - No batch multi-language generation in one run.
-  - Switching back to "Original" after editing the source script in a localized state does not restore the hand-edited source (the cached `originalVoiceoverScript` is stale).
+  - Switching back to "Original" does not restore the pre-translation script state (the user may Undo or "Reset script" to reseed from the transcript).
   - No cancel UI for the Localize run (the hook exposes a `cancel()` method; wiring deferred).
 - **Carry-forwards (future):**
   - Translation cache per (recording, language) sidecar.

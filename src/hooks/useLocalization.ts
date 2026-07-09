@@ -46,7 +46,7 @@ export interface UseLocalizationResult {
 }
 
 function looksLikeNoKey(message: string): boolean {
-	return /no-key/i.test(message) || /no openai api key/i.test(message);
+	return /\bno-key\b/i.test(message) || /no openai api key/i.test(message);
 }
 
 /**

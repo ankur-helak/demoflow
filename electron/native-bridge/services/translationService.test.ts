@@ -92,4 +92,25 @@ describe("TranslationService.translate", () => {
 		expect(res.success).toBe(false);
 		if (!res.success) expect(res.code).toBe("invalid-response");
 	});
+
+	it("rejects a completion that omits input segment ids", async () => {
+		// Returns only id "a", but we sent both "a" and "b".
+		const fetchImpl = vi.fn(async () =>
+			completion({ results: [{ id: "a", text: "Hola" }] }),
+		) as unknown as typeof fetch;
+		const { svc, keyStore } = makeService(fetchImpl);
+		await keyStore.setKey("sk-test");
+		const res = await svc.translate(
+			[
+				{ id: "a", text: "Hello" },
+				{ id: "b", text: "World" },
+			],
+			{ targetLanguage: "Spanish" },
+		);
+		expect(res.success).toBe(false);
+		if (!res.success) {
+			expect(res.code).toBe("invalid-response");
+			expect(res.message).toContain("got 1 of 2");
+		}
+	});
 });

@@ -87,6 +87,17 @@ export class TranslationService {
 					message: "No results array in completion.",
 				};
 			}
+			// Verify every input segment id is present in the returned results.
+			const returnedIds = new Set(parsed.results.map((r) => r.id));
+			for (const seg of segments) {
+				if (!returnedIds.has(seg.id)) {
+					return {
+						success: false,
+						code: "invalid-response",
+						message: `Translation did not return all segments (got ${parsed.results.length} of ${segments.length}).`,
+					};
+				}
+			}
 			return { success: true, results: parsed.results };
 		} catch (error) {
 			return {
