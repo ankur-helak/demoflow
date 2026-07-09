@@ -43,4 +43,32 @@ describe("renderDocHtml", () => {
 			html.indexOf("What You&#39;ll Learn"),
 		);
 	});
+
+	it("uses the provided lang/dir and localized headings", () => {
+		const html = renderDocHtml(
+			{
+				title: "Guía",
+				overview: "Resumen",
+				audience: ["Equipos"],
+				learn: ["Cosas"],
+				headings: { audience: "Para quién", learn: "Qué aprenderás", steps: "Pasos" },
+				steps: [{ id: "s1", heading: "Paso 1", body: "Haz clic" }],
+			},
+			new Map(),
+			{ lang: "ar", dir: "rtl" },
+		);
+		expect(html).toContain('<html lang="ar" dir="rtl">');
+		expect(html).toContain("Para quién");
+		expect(html).toContain("Qué aprenderás");
+		expect(html).toContain("Pasos");
+	});
+
+	it("defaults to English headings and ltr when no options are given", () => {
+		const html = renderDocHtml(
+			{ title: "T", overview: "O", audience: ["a"], learn: ["l"], steps: [] },
+			new Map(),
+		);
+		expect(html).toContain('<html lang="en">');
+		expect(html).toContain("Who This Guide Is For");
+	});
 });

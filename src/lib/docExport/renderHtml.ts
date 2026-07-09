@@ -27,11 +27,26 @@ figure { margin: 0.75rem 0 0; }
 img { display: block; max-width: 100%; height: auto; border-radius: 8px; border: 1px solid #e2e8f0; }
 `.trim();
 
+// Plain text — escaped by `escapeHtml` below, so use a literal apostrophe (NOT the pre-encoded
+// `&#39;` the old template hardcoded, which would double-escape). Output matches today's HTML.
+const DEFAULT_HEADINGS = {
+	audience: "Who This Guide Is For",
+	learn: "What You'll Learn",
+	steps: "Step-by-Step Instructions",
+};
+
 /**
  * Assemble a self-contained HTML walkthrough. Screenshots are inlined as data URIs so images
  * can never break regardless of where the file is opened.
  */
-export function renderDocHtml(doc: GeneratedDoc, screenshotsById: Map<string, string>): string {
+export function renderDocHtml(
+	doc: GeneratedDoc,
+	screenshotsById: Map<string, string>,
+	opts: { lang?: string; dir?: "ltr" | "rtl" } = {},
+): string {
+	const lang = opts.lang ?? "en";
+	const htmlTag = opts.dir ? `<html lang="${lang}" dir="${opts.dir}">` : `<html lang="${lang}">`;
+	const h = doc.headings ?? DEFAULT_HEADINGS;
 	const listItems = (items: string[]) => items.map((x) => `<li>${inlineMarkup(x)}</li>`).join("");
 	const steps = doc.steps
 		.map((s) => {
@@ -44,16 +59,16 @@ export function renderDocHtml(doc: GeneratedDoc, screenshotsById: Map<string, st
 		.join("\n");
 
 	return `<!doctype html>
-<html lang="en">
+${htmlTag}
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(doc.title)}</title><style>${STYLE}</style></head>
 <body>
 <h1>${escapeHtml(doc.title)}</h1>
 <div class="overview"><p>${inlineMarkup(doc.overview)}</p></div>
-<h2>Who This Guide Is For</h2>
+<h2>${escapeHtml(h.audience)}</h2>
 <ul>${listItems(doc.audience)}</ul>
-<h2>What You&#39;ll Learn</h2>
+<h2>${escapeHtml(h.learn)}</h2>
 <ul>${listItems(doc.learn)}</ul>
-<h2>Step-by-Step Instructions</h2>
+<h2>${escapeHtml(h.steps)}</h2>
 ${steps}
 </body>
 </html>`;

@@ -39,6 +39,7 @@ const params = {
 	getFullTranscriptText: () => "full transcript",
 	getDeriveInputs: () => inputs,
 	getScreenshotConfig: () => ({ videoUrl: "x", frameRate: 15 }) as never,
+	getOutputLanguage: () => "source" as string,
 };
 
 beforeEach(() => {
@@ -104,5 +105,45 @@ describe("useDocExport", () => {
 		});
 		expect(save).not.toHaveBeenCalled();
 		await waitFor(() => expect(result.current.hasKey).toBe(false));
+	});
+
+	it("passes the output language to generate when not source", async () => {
+		generate.mockResolvedValue({
+			success: true,
+			doc: {
+				title: "T",
+				overview: "O",
+				audience: ["a"],
+				learn: ["l"],
+				steps: [{ id: "step-1", heading: "H", body: "B" }],
+			},
+		});
+		save.mockResolvedValue({ success: true, path: "/tmp/walkthrough.html" });
+		const { result } = renderHook(() => useDocExport({ ...params, getOutputLanguage: () => "es" }));
+		await act(async () => {
+			await result.current.exportDoc();
+		});
+		expect(generate).toHaveBeenCalledWith(expect.anything(), expect.anything(), "Spanish");
+	});
+
+	it("does not pass language to generate when source", async () => {
+		generate.mockResolvedValue({
+			success: true,
+			doc: {
+				title: "T",
+				overview: "O",
+				audience: ["a"],
+				learn: ["l"],
+				steps: [{ id: "step-1", heading: "H", body: "B" }],
+			},
+		});
+		save.mockResolvedValue({ success: true, path: "/tmp/walkthrough.html" });
+		const { result } = renderHook(() =>
+			useDocExport({ ...params, getOutputLanguage: () => "source" }),
+		);
+		await act(async () => {
+			await result.current.exportDoc();
+		});
+		expect(generate).toHaveBeenCalledWith(expect.anything(), expect.anything(), undefined);
 	});
 });

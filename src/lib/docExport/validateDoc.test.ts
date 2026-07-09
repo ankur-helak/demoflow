@@ -44,4 +44,19 @@ describe("validateGeneratedDoc", () => {
 			validateGeneratedDoc(["step-1", "step-2"], { ...good, audience: [1, 2] }),
 		).toThrow();
 	});
+
+	it("passes through valid localized headings", () => {
+		const doc = validateGeneratedDoc(["step-1", "step-2"], {
+			title: "T",
+			overview: "O",
+			audience: ["a"],
+			learn: ["l"],
+			headings: { audience: "Para quién", learn: "Qué", steps: "Pasos" },
+			steps: [
+				{ id: "step-1", heading: "h", body: "b" },
+				{ id: "step-2", heading: "h2", body: "b2" },
+			],
+		});
+		expect(doc.headings).toEqual({ audience: "Para quién", learn: "Qué", steps: "Pasos" });
+	});
 });

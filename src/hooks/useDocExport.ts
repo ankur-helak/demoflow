@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { deriveSteps, renderDocHtml, validateGeneratedDoc } from "@/lib/docExport";
 import { captureStepScreenshots, type DocScreenshotConfig } from "@/lib/docExport/screenshots";
 import type { DeriveStepsInput } from "@/lib/docExport/types";
+import { getLocalizationLanguage } from "@/lib/localization/languages";
 import { nativeBridgeClient } from "@/native/client";
 
 export type DocExportStatus =
@@ -13,6 +14,7 @@ export interface UseDocExportParams {
 	getFullTranscriptText: () => string;
 	getDeriveInputs: () => DeriveStepsInput;
 	getScreenshotConfig: () => DocScreenshotConfig | null;
+	getOutputLanguage: () => string;
 }
 
 export interface UseDocExportResult {
@@ -27,7 +29,7 @@ export interface UseDocExportResult {
  * render self-contained HTML → save. Any failure aborts the whole run (nothing is written).
  */
 export function useDocExport(params: UseDocExportParams): UseDocExportResult {
-	const { getFullTranscriptText, getDeriveInputs, getScreenshotConfig } = params;
+	const { getFullTranscriptText, getDeriveInputs, getScreenshotConfig, getOutputLanguage } = params;
 	const [status, setStatus] = useState<DocExportStatus>({ state: "idle" });
 	const [hasKey, setHasKey] = useState(false);
 
@@ -70,9 +72,12 @@ export function useDocExport(params: UseDocExportParams): UseDocExportResult {
 				transcriptText: s.transcriptText,
 				imageDataUrl: shots[i],
 			}));
-			const res = await nativeBridgeClient.docExport.generate(stepInputs, {
-				transcript: getFullTranscriptText(),
-			});
+			const lang = getLocalizationLanguage(getOutputLanguage());
+			const res = await nativeBridgeClient.docExport.generate(
+				stepInputs,
+				{ transcript: getFullTranscriptText() },
+				lang?.englishName,
+			);
 			if (!res.success) {
 				if (res.code === "no-key") setHasKey(false);
 				setStatus({ state: "error", message: res.code ?? res.message ?? "generate-failed" });
@@ -86,7 +91,11 @@ export function useDocExport(params: UseDocExportParams): UseDocExportResult {
 
 			setStatus({ state: "rendering" });
 			const byId = new Map(steps.map((s, i) => [s.id, shots[i]]));
-			const html = renderDocHtml(doc, byId);
+			const html = renderDocHtml(
+				doc,
+				byId,
+				lang ? { lang: lang.code, dir: lang.rtl ? "rtl" : "ltr" } : undefined,
+			);
 
 			setStatus({ state: "saving" });
 			const saveRes = await nativeBridgeClient.docExport.save(html);
@@ -104,7 +113,7 @@ export function useDocExport(params: UseDocExportParams): UseDocExportResult {
 			console.warn("[useDocExport] export failed:", message);
 			setStatus({ state: "error", message });
 		}
-	}, [getDeriveInputs, getScreenshotConfig, getFullTranscriptText]);
+	}, [getDeriveInputs, getScreenshotConfig, getFullTranscriptText, getOutputLanguage]);
 
 	return { status, hasKey, refreshKeyStatus, exportDoc };
 }

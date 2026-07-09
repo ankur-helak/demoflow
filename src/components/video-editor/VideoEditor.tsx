@@ -462,6 +462,7 @@ export default function VideoEditor() {
 				platform: nativePlatform ?? "darwin",
 			};
 		},
+		getOutputLanguage: () => outputLanguage,
 	});
 	const [openAiKeyDialogOpen, setOpenAiKeyDialogOpen] = useState(false);
 

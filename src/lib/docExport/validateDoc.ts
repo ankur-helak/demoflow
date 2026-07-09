@@ -42,5 +42,21 @@ export function validateGeneratedDoc(requestedIds: string[], raw: unknown): Gene
 		if (!s) throw new Error(`Doc missing requested step id: ${id}`);
 		return { id, heading: s.heading, body: s.body };
 	});
-	return { title: d.title, overview: d.overview, audience: d.audience, learn: d.learn, steps };
+	const headings = d.headings;
+	const validHeadings =
+		headings &&
+		typeof headings === "object" &&
+		isNonEmptyString((headings as Record<string, unknown>).audience) &&
+		isNonEmptyString((headings as Record<string, unknown>).learn) &&
+		isNonEmptyString((headings as Record<string, unknown>).steps)
+			? (headings as { audience: string; learn: string; steps: string })
+			: undefined;
+	return {
+		title: d.title,
+		overview: d.overview,
+		audience: d.audience,
+		learn: d.learn,
+		steps,
+		...(validHeadings ? { headings: validHeadings } : {}),
+	};
 }
