@@ -75,7 +75,7 @@ export class DocExportService {
 			"Produce exactly one step object per provided step id — do not add, drop, merge, or rename ids.",
 			...(opts.language
 				? [
-						`Write ALL output (title, overview, audience, learn, and every step heading and body) in ${opts.language}.`,
+						`Write ALL output (title, overview, audience, learn, and every step heading and body) in natural, modern, conversational ${opts.language} the way a native professional actually speaks today — never archaic, literary, or overly formal/"pure" wording. The screenshots and UI are in English, so keep the product/brand name, feature and screen names, UI labels (menus, buttons, tabs, fields, dialogs, settings), and technical terms and acronyms in English exactly as they appear; translate only the surrounding prose, and never translate the on-screen element names you wrap in **double asterisks**.`,
 						`Also include a "headings" object {"audience":string,"learn":string,"steps":string} with the section titles for "Who this guide is for", "What you'll learn", and "Step-by-step instructions", translated into ${opts.language}.`,
 					]
 				: []),

@@ -126,6 +126,10 @@ describe("DocExportService.generate", () => {
 			String((fetchImpl as unknown as { mock: { calls: unknown[][] } }).mock.calls[0][1].body),
 		);
 		expect(JSON.stringify(body)).toContain("Spanish");
+		// localized output uses modern register and keeps UI/technical keywords in English
+		const sys = String(body.messages[0].content).toLowerCase();
+		expect(sys).toMatch(/modern|natural|conversational/);
+		expect(sys).toContain("english");
 	});
 });
 

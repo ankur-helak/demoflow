@@ -59,6 +59,24 @@ describe("TranslationService.translate", () => {
 		expect(JSON.stringify(body)).toContain("Hello");
 	});
 
+	it("instructs modern natural language and keeping product/UI/technical keywords in English", async () => {
+		const fetchImpl = vi.fn(async () =>
+			completion({ results: [{ id: "a", text: "..." }] }),
+		) as unknown as typeof fetch;
+		const { svc, keyStore } = makeService(fetchImpl);
+		await keyStore.setKey("sk-test");
+		await svc.translate([{ id: "a", text: "Open the dashboard" }], { targetLanguage: "Hindi" });
+		const body = JSON.parse(
+			String((fetchImpl as unknown as ReturnType<typeof vi.fn>).mock.calls[0][1].body),
+		);
+		const system = String(body.messages[0].content).toLowerCase();
+		// modern/natural register — not archaic/"pure"
+		expect(system).toMatch(/modern|natural|conversational/);
+		// keep product/UI/technical keywords untranslated in English
+		expect(system).toContain("english");
+		expect(system).toMatch(/\bui\b|acronym|technical|product/);
+	});
+
 	it("maps a non-200 to 'api-error'", async () => {
 		const fetchImpl = vi.fn(
 			async () => new Response("rate limited", { status: 429 }),

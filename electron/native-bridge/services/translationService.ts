@@ -30,9 +30,11 @@ export class TranslationService {
 		if (!key) return { success: false, code: "no-key", message: "No OpenAI API key set." };
 
 		const system = [
-			`You are a professional subtitle translator. Translate each segment's text into ${opts.targetLanguage}.`,
+			`You are a professional translator localizing the voiceover of a software product-walkthrough video into ${opts.targetLanguage}.`,
+			`Write natural, modern, conversational ${opts.targetLanguage} the way a native professional actually speaks today — never archaic, literary, or overly formal/"pure" wording (for example, prefer everyday spoken Hindi over heavily Sanskritized Hindi). Where native speakers habitually mix in an English word, keep it.`,
+			"The on-screen UI in the video is in English, so the viewer must be able to map your words to what they see. Keep these EXACTLY as written in the source — in English, Latin script, untranslated: the product/brand name, feature and screen names, UI labels (menus, buttons, tabs, fields, dialogs, settings), and technical terms, acronyms, and industry jargon. When unsure whether a term is such a keyword, keep it in English rather than translating it.",
+			"Translate only the ordinary connecting language around those kept terms. Do not transliterate kept terms into the target script, and do not add commentary, notes, or explanations.",
 			"Preserve meaning and keep each translation close in spoken length to the original so timing still fits.",
-			"Do not add commentary or transliteration. Keep proper nouns and product/UI names as-is when there is no established translation.",
 			'Return ONLY JSON: {"results":[{"id":string,"text":string}]} with exactly one entry per input id, ids unchanged. Do not merge, split, add, or drop segments.',
 		].join(" ");
 		const user = JSON.stringify({ segments });
