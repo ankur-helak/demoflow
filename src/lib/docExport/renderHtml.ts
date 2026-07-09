@@ -45,7 +45,9 @@ export function renderDocHtml(
 	opts: { lang?: string; dir?: "ltr" | "rtl" } = {},
 ): string {
 	const lang = opts.lang ?? "en";
-	const htmlTag = opts.dir ? `<html lang="${lang}" dir="${opts.dir}">` : `<html lang="${lang}">`;
+	const htmlTag = opts.dir
+		? `<html lang="${escapeHtml(lang)}" dir="${opts.dir}">`
+		: `<html lang="${escapeHtml(lang)}">`;
 	const h = doc.headings ?? DEFAULT_HEADINGS;
 	const listItems = (items: string[]) => items.map((x) => `<li>${inlineMarkup(x)}</li>`).join("");
 	const steps = doc.steps

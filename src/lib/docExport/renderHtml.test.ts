@@ -47,20 +47,24 @@ describe("renderDocHtml", () => {
 	it("uses the provided lang/dir and localized headings", () => {
 		const html = renderDocHtml(
 			{
-				title: "Guía",
-				overview: "Resumen",
-				audience: ["Equipos"],
-				learn: ["Cosas"],
-				headings: { audience: "Para quién", learn: "Qué aprenderás", steps: "Pasos" },
-				steps: [{ id: "s1", heading: "Paso 1", body: "Haz clic" }],
+				title: "دليل",
+				overview: "ملخص",
+				audience: ["الفرق"],
+				learn: ["الأشياء"],
+				headings: {
+					audience: "لمن هذا الدليل",
+					learn: "ماذا ستتعلم",
+					steps: "التعليمات خطوة بخطوة",
+				},
+				steps: [{ id: "s1", heading: "الخطوة 1", body: "انقر هنا" }],
 			},
 			new Map(),
 			{ lang: "ar", dir: "rtl" },
 		);
 		expect(html).toContain('<html lang="ar" dir="rtl">');
-		expect(html).toContain("Para quién");
-		expect(html).toContain("Qué aprenderás");
-		expect(html).toContain("Pasos");
+		expect(html).toContain("لمن هذا الدليل");
+		expect(html).toContain("ماذا ستتعلم");
+		expect(html).toContain("التعليمات خطوة بخطوة");
 	});
 
 	it("defaults to English headings and ltr when no options are given", () => {
