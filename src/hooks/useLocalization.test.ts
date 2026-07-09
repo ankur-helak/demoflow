@@ -1,0 +1,126 @@
+import { act, renderHook } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/native/client", () => ({
+	nativeBridgeClient: { translation: { translate: vi.fn() } },
+}));
+vi.mock("@/lib/voiceover/synthesizeClip", () => ({
+	synthesizeVoiceoverClip: vi.fn(async (input: { text: string }) => ({
+		key: `k-${input.text}`,
+		pcm: new Float32Array([0.1, 0.2]),
+		sampleRate: 24000,
+		durationMs: 100,
+	})),
+}));
+vi.mock("@/lib/localization/dubCaptions", () => ({
+	alignDubCaptions: vi.fn(async () => ({
+		regions: [{ id: "annotation-1", annotationSource: "auto-caption" }],
+		nextNumericId: 2,
+		nextZIndex: 1,
+	})),
+}));
+
+import { alignDubCaptions } from "@/lib/localization/dubCaptions";
+import { nativeBridgeClient } from "@/native/client";
+import { useLocalization } from "./useLocalization";
+
+const translate = nativeBridgeClient.translation.translate as unknown as ReturnType<typeof vi.fn>;
+
+const baseVoiceover = {
+	enabled: false,
+	engine: "openai-cloud" as const,
+	voice: "alloy",
+	speed: 1,
+	segments: [
+		{ id: "vo-1", text: "Hello", sourceStartMs: 0, sourceEndMs: 1000 },
+		{ id: "vo-2", text: "world", sourceStartMs: 1000, sourceEndMs: 2000 },
+	],
+};
+
+function makeParams(overrides = {}) {
+	return {
+		outputLanguage: "es",
+		transcript: {
+			segments: [],
+			granularity: "word",
+			provider: "p",
+			model: "m",
+			audioDurationSec: 2,
+			truncated: false,
+			createdAt: 0,
+			schemaVersion: 3,
+		},
+		voiceover: baseVoiceover,
+		captionLayout: { minWords: 2, maxWords: 7 },
+		applyScript: vi.fn(),
+		applyDubCaptions: vi.fn(),
+		getAnnotationStart: () => ({ numericId: 1, zIndex: 0 }),
+		onNoKey: vi.fn(),
+		provider: {
+			id: "fake",
+			listVoices: async () => [],
+			synthesize: vi.fn(),
+			dispose: () => {
+				/* no-op */
+			},
+		},
+		...overrides,
+	};
+}
+
+describe("useLocalization", () => {
+	beforeEach(() => vi.clearAllMocks());
+
+	it("translates, applies the script, synthesizes, aligns captions, then reports done", async () => {
+		translate.mockResolvedValue({
+			success: true,
+			results: [
+				{ id: "vo-1", text: "Hola" },
+				{ id: "vo-2", text: "mundo" },
+			],
+		});
+		const params = makeParams();
+		const { result } = renderHook(() => useLocalization(params));
+		await act(async () => {
+			await result.current.localize();
+		});
+		expect(translate).toHaveBeenCalledWith(
+			[
+				{ id: "vo-1", text: "Hello" },
+				{ id: "vo-2", text: "world" },
+			],
+			{ targetLanguage: "Spanish" },
+		);
+		// applied translated script (voiceover enabled + translated text)
+		const applied = (params.applyScript as ReturnType<typeof vi.fn>).mock.calls[0][0];
+		expect(applied.map((s: { text: string }) => s.text)).toEqual(["Hola", "mundo"]);
+		expect(alignDubCaptions).toHaveBeenCalled();
+		expect(params.applyDubCaptions).toHaveBeenCalled();
+		expect(result.current.status.state).toBe("done");
+	});
+
+	it("routes a no-key translation result to onNoKey and errors", async () => {
+		translate.mockResolvedValue({
+			success: false,
+			code: "no-key",
+			message: "No OpenAI API key set.",
+		});
+		const params = makeParams();
+		const { result } = renderHook(() => useLocalization(params));
+		await act(async () => {
+			await result.current.localize();
+		});
+		expect(params.onNoKey).toHaveBeenCalled();
+		expect(result.current.status.state).toBe("error");
+	});
+
+	it("is a no-op when the output language is source", async () => {
+		const params = makeParams({ outputLanguage: "source" });
+		const { result } = renderHook(() => useLocalization(params));
+		await act(async () => {
+			await result.current.localize();
+		});
+		expect(translate).not.toHaveBeenCalled();
+		expect(result.current.status.state).toBe("idle");
+	});
+});
