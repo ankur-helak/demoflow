@@ -1,187 +1,101 @@
-> [!WARNING]
-> This started as a side project that blew up; not production grade and you'll hit bugs, but hopefully it covers what you need. **This project will soon be archived.**
-
-
-<p align="center">
-  <img src="public/openscreen.png" alt="DemoFlow Logo" width="64" />
-  <br />
-  <br />
-	<a href="https://trendshift.io/repositories/17427" target="_blank"><img src="https://trendshift.io/api/badge/repositories/17427" alt="siddharthvaddem%2Fopenscreen | Trendshift" style="width: 256px; height: 64px;" width="256" height="64"/></a>
-
-
-  </a>
-</p>
-
 # <p align="center">DemoFlow</p>
 
-<p align="center"><strong>DemoFlow is your free, open-source alternative to Screen Studio.</strong></p>
-
-## ✨ What's new in this fork (v1.8.1)
-
-This fork builds on upstream DemoFlow with on-device narration + captioning, cloud AI script polishing, and macOS packaging fixes:
-
-- **AI script polish (cloud, bring-your-own-key)** — rewrite your recorded narration with OpenAI: pick a tone and each transcript segment is polished in place, so your AI voiceover, script-linked captions, and timeline follow automatically. Per-segment revert and full undo are supported. Your API key is stored encrypted on-device and only the segment text is sent — never audio or video.
-- **AI voiceover (cloud, bring-your-own-key)** — generate natural-sounding narration from a script using OpenAI `gpt-4o-mini-tts`. Requires an OpenAI API key (same encrypted key as script polish/doc export/captions/translation); with per-segment audition, timeline-synced preview, and export.
-- **AI doc export (cloud, bring-your-own-key)** — turn a recording into a Trupeer-style visual walkthrough: interaction-anchored steps with composited screenshots, written by a multimodal OpenAI call (vision + transcript) and saved as a self-contained HTML file (plus PDF). Shares your encrypted OpenAI key with script polish; only the transcript and screenshots are sent — never audio or video. Supports localization into any of the 15 content languages.
-- **Script-linked captions** — on-screen captions derive from the voiceover script and stay in sync with the narration, styled by one global caption style.
-- **Multilingual localization (cloud, bring-your-own-key)** — localize captions, voiceover, and doc export into 15 content languages (English, Spanish, Simplified Chinese, Hindi, Portuguese (Brazil), French, German, Japanese, Arabic, Russian, Italian, Korean, Indonesian, Turkish, Vietnamese) via the header "Output language" selector. One-click translate → dub → re-caption using OpenAI (same encrypted key). Requires an OpenAI API key for translation, dubbing, and caption re-transcription.
-- **macOS fixes** — the app now shows in the Dock and owns the menu bar (previously ran as an accessory app with neither), and captions/voiceover no longer drop the last few seconds of long (~2 min+) recordings.
-
-📦 **Download:** [macOS DMGs on the Releases page](https://github.com/ankur-helak/openscreen/releases/latest) — Apple Silicon & Intel.
-
-If you don't want to pay $29/month for Screen Studio but want a version that does what most people seem to need - quick, polished product demos and walkthroughs you'd post on X, Reddit or Youtube. DemoFlow does not offer every Screen Studio feature, but covers a lot of the core functionality.
-
-Screen Studio is an awesome product and this is definitely not a 1:1 clone. If you just want something fully free and open source, this project should cover most of your needs.
-
-**100% free** for both **personal** and **commercial** use. Use it, modify it, distribute it. Please respect the License. 
-
-> [!NOTE]
->Software should be accessible. DemoFlow has no paid tiers, premium features, upsells, or functionality locked behind a paywall.
+<p align="center"><strong>An AI-powered screen recorder & demo/walkthrough editor for macOS.</strong></p>
 
 <p align="center">
-	<img src="public/demo.png" alt="" style="height: 0.2467; margin-right: 12px;" />
-  <img src="public/sample.png" alt="" style="height: 0.2467; margin-right: 12px;" />
+Record your screen, polish it in a full editor, and let AI do the narration, captions, translations, and written walkthrough — all driven by your own OpenAI key.
 </p>
-
-## Core Features
-- Record a specific window, or your whole screen.
-- Record microphone and system audio.
-- Webcam overlay with picture-in-picture, drag-to-position, mirroring, and shape options.
-- Auto or manual zooms with adjustable depth, duration, easing, and pixel-precise position; auto-zoom follows your cursor as you work.
-- Custom cursor size, smoothing, and click effects, with cursor themes and post-recording path smoothing.
-- AI voiceover (cloud, bring-your-own-key): generate natural-sounding narration using OpenAI `gpt-4o-mini-tts` — requires an OpenAI API key (same encrypted key as script polish/doc export/captions/translation).
-- AI script polish (cloud, bring-your-own-key): rewrite the transcript with OpenAI using your own API key — per-segment and in place, so voiceover and captions stay in sync. Key stored encrypted on-device; only the text is sent.
-- AI doc export (cloud, bring-your-own-key): turn a recording into a visual product walkthrough (self-contained HTML + PDF) with interaction-anchored steps and composited screenshots, via a multimodal OpenAI call using your own key. Supports localization into any of the 15 content languages.
-- Multilingual localization (cloud, bring-your-own-key): localize captions, voiceover, and doc export into 15 content languages via the header "Output language" selector. One-click translate → dub → re-caption using OpenAI (requires an OpenAI API key).
-- Automatic captions (requires an OpenAI API key for transcription via `whisper-1`), optionally linked to the AI voiceover so the on-screen text stays in sync with the narration.
-- Wallpapers, solid colors, gradients, or your own background image.
-- Motion blur.
-- Crop, trim, and per-segment speed control on the timeline.
-- Text, arrow, and image annotations, with text animation presets.
-- Timeline snapping guides and an audio waveform to make trimming easier.
-- Customizable keyboard shortcuts.
-- Export to MP4 or GIF in multiple aspect ratios and resolutions.
-- Languages supported: Arabic, English, Spanish, French, Italian, Japanese, Korean, Portuguese (Brazil), Russian, Turkish, Vietnamese, Simplified Chinese, and Traditional Chinese.
-
-
-## Installation
-
-> **This is a fork** with extra features (on-device **AI voiceover**, script-linked captions, cloud **AI script polish**, and macOS packaging fixes). Prebuilt **macOS** DMGs for this fork are published on the [fork's GitHub Releases](https://github.com/ankur-helak/openscreen/releases) page. The Homebrew, winget, and Nix instructions below track the original upstream project and won't include these fork-only features.
-
-Download the latest installer for your platform from the [GitHub Releases](https://github.com/ankur-helak/openscreen/releases) page.
-
-### macOS
-
-The easiest way to install on macOS is via [Homebrew](https://brew.sh):
-
-```bash
-brew install --cask siddharthvaddem/openscreen/openscreen
-```
-
-Brew automatically picks the right build for Apple Silicon or Intel, and verifies the download against a notarized signature so Gatekeeper won't block it.
-
-To update later: `brew upgrade --cask openscreen`
-To uninstall: `brew uninstall --cask openscreen` (add `--zap` to also remove app data)
-
-#### Manual install (if you prefer)
-
-If you'd rather grab the `.dmg` directly from the [Releases page](https://github.com/ankur-helak/openscreen/releases) and encounter Gatekeeper blocking the app, you can bypass it by running the following command in your terminal after installation:
-
-```bash
-xattr -rd com.apple.quarantine /Applications/DemoFlow.app
-```
-
-Note: Give your terminal Full Disk Access in **System Settings > Privacy & Security** to grant you access and then run the above command.
-
-After running this command, proceed to **System Preferences > Security & Privacy** to grant the necessary permissions for "screen recording" and "accessibility". Once permissions are granted, you can launch the app.
-
-> [!NOTE]
-> **Upgrading from an older version and hitting permission issues?** If you already had DemoFlow installed and the new version won't record (Screen Recording or Accessibility keep failing even after you grant them), uninstall the old version, remove DemoFlow's existing entries under **System Settings > Privacy & Security** (both Screen Recording and Accessibility), then do a fresh install and grant the permissions again when prompted.
-
-### Windows
-
-Install via [winget](https://learn.microsoft.com/en-us/windows/package-manager/winget/):
-
-```bash
-winget install SiddharthVaddem.DemoFlow
-```
-
-To update later: `winget upgrade SiddharthVaddem.DemoFlow`
-To uninstall: `winget uninstall SiddharthVaddem.DemoFlow`
-
-If you'd rather grab the `.exe` installer directly, download it from the [Releases page](https://github.com/siddharthvaddem/openscreen/releases).
-
-### Linux
-
-Three packages are published to the [Releases page](https://github.com/siddharthvaddem/openscreen/releases) for each version. Pick the one that matches your distro:
-
-**Debian / Ubuntu / Pop!_OS (`.deb`)**
-```bash
-sudo apt install ./DemoFlow-Linux-latest.deb
-```
-
-**Arch / Manjaro (`.pacman`)**
-```bash
-sudo pacman -U DemoFlow-Linux-latest.pacman
-```
-
-**Any distro (`.AppImage`)**
-```bash
-chmod +x DemoFlow-Linux-*.AppImage
-./DemoFlow-Linux-*.AppImage
-```
-
-**NixOS / Nix (flake)**
-
-Try without installing:
-```bash
-nix run github:siddharthvaddem/openscreen
-```
-
-Install into your user profile:
-```bash
-nix profile install github:siddharthvaddem/openscreen
-```
-
-For a NixOS system config (flake):
-```nix
-{
-  inputs.openscreen.url = "github:siddharthvaddem/openscreen";
-
-  outputs = { nixpkgs, openscreen, ... }: {
-    nixosConfigurations.<host> = nixpkgs.lib.nixosSystem {
-      modules = [
-        openscreen.nixosModules.default
-        { programs.openscreen.enable = true; }
-      ];
-    };
-  };
-}
-```
-
-For Home Manager, use `openscreen.homeManagerModules.default` with the same `programs.openscreen.enable = true;`.
-
-You may need to grant screen recording permissions depending on your desktop environment.
-
-**Sandbox error:** If the AppImage fails to launch with a "sandbox" error, run it with `--no-sandbox`:
-```bash
-./DemoFlow-Linux-*.AppImage --no-sandbox
-```
-
-### Platform differences
-
-Everything in the editor and export is the same on macOS, Windows, and Linux: zooms, backgrounds, motion blur, crop/trim/speed, blur regions, annotations, auto-captions, projects, export, and all languages. The differences are in **capture**, where macOS and Windows use a native pipeline that Linux doesn't have:
-
-- **Native recording**: macOS (ScreenCaptureKit) and Windows (Windows Graphics Capture) record through a native pipeline for higher quality and clean window-level capture. Linux records through the browser pipeline instead.
-- **Custom cursors**: on macOS and Windows the real cursor is captured (shape, type, and clicks), which powers the cursor themes, click effects, and editable cursor overlay. On Linux only the cursor position is captured (used for auto-zoom), so those cursor options aren't available.
-- **Webcam**: captured natively on macOS and Windows; on Linux it's recorded through the browser, but still works as a picture-in-picture overlay.
-- **System audio** support varies by OS:
-  - **macOS**: requires macOS 13+. On macOS 14.2+ you'll be prompted to grant audio capture permission. macOS 12 and below can't capture system audio (mic still works).
-  - **Windows**: works out of the box.
-  - **Linux**: needs PipeWire (default on Ubuntu 22.04+, Fedora 34+). Older PulseAudio-only setups may not capture system audio (mic should still work).
 
 ---
 
-## License
+> [!IMPORTANT]
+> **DemoFlow is the cloud edition (2.x).** Its AI features — captions, voiceover, translation/localization, script polish, and doc export — run on **OpenAI** and require you to bring **your own OpenAI API key**. When you use those features, the relevant data (see [Privacy](#privacy--what-gets-sent-to-openai)) is sent to OpenAI.
+>
+> Want a **fully offline, no-key** build where captions and voiceover run on-device? Use the original **Openscreen** offline edition on the [`main` branch](https://github.com/ankur-helak/openscreen/tree/main) / the **1.x** releases. DemoFlow (2.x) and Openscreen (1.x) install side by side and open each other's `.openscreen` project files.
 
-This project is licensed under the [MIT License](./LICENSE). By using this software, you agree that the authors are not liable for any issues, damages, or claims arising from its use.
+## Features
+
+**Recording**
+- Record a specific window or your whole screen, with microphone and system audio.
+- Webcam overlay (picture-in-picture) with drag-to-position, mirroring, and shape options.
+
+**Editor**
+- Auto or manual zooms with adjustable depth, duration, easing, and pixel-precise position; auto-zoom follows your cursor.
+- Cursor size, smoothing, click effects, cursor themes, and post-recording path smoothing.
+- Backgrounds (wallpapers, solid colors, gradients, or your own image), motion blur, and blur regions.
+- Crop, trim, and per-segment speed control; text/arrow/image annotations with animation presets.
+- Timeline snapping guides + audio waveform, customizable keyboard shortcuts.
+- Export to **MP4 or GIF** in multiple aspect ratios and resolutions.
+
+**AI (OpenAI, bring-your-own-key)**
+- **Automatic captions** — transcription via `whisper-1`, optionally linked to the AI voiceover so on-screen text stays in sync.
+- **AI voiceover** — natural narration from your script via `gpt-4o-mini-tts`, with per-segment audition, timeline-synced preview, and export.
+- **AI script polish** — rewrite the narration with `gpt-4o-mini`, per-segment and in place, with per-segment revert and full undo.
+- **Multilingual localization** — one click translates the script (`gpt-4o-mini`), re-dubs it (`gpt-4o-mini-tts`), and re-aligns captions from the dub (`whisper-1`) into any of **15 content languages**, via the header **Output language** selector. Product/UI/technical terms are kept in English so the narration matches what's on screen.
+- **AI doc export** — turn a recording into a visual product walkthrough (self-contained **HTML + PDF**) with interaction-anchored steps and composited screenshots, written by a multimodal `gpt-4o-mini` call. Localizes into any of the 15 content languages.
+
+**Content languages (localization):** English, Spanish, Simplified Chinese, Hindi, Portuguese (Brazil), French, German, Japanese, Arabic, Russian, Italian, Korean, Indonesian, Turkish, Vietnamese.
+
+**App UI languages:** Arabic, English, Spanish, French, Italian, Japanese, Korean, Portuguese (Brazil), Russian, Turkish, Vietnamese, Simplified Chinese, Traditional Chinese.
+
+## Requirements
+
+- **macOS** on Apple Silicon or Intel (macOS 13+ recommended; system-audio capture needs macOS 13+, and macOS 14.2+ will prompt for audio-capture permission).
+- An **OpenAI API key** for the AI features. Plain recording, editing, and MP4/GIF export work without a key.
+
+## Privacy — what gets sent to OpenAI
+
+DemoFlow only talks to OpenAI when you actively use an AI feature, and only sends what that feature needs:
+
+| Feature | Sent to OpenAI | Model |
+|---|---|---|
+| Captions / dub caption alignment | the audio clip(s) being transcribed | `whisper-1` |
+| AI voiceover | the script text | `gpt-4o-mini-tts` |
+| Translation / localization | the script segment text | `gpt-4o-mini` |
+| AI script polish | the script segment text | `gpt-4o-mini` |
+| AI doc export | the transcript + per-step screenshots | `gpt-4o-mini` |
+
+- The **full video file is never uploaded** — only audio clips and/or individual screenshots for the feature in use.
+- Your API key is stored **encrypted on your machine** (macOS `safeStorage`/Keychain) and is only ever sent as the `Authorization` header to OpenAI. It never reaches the app's UI layer.
+- Recording, editing, and MP4/GIF export happen entirely on-device with no network calls.
+- OpenAI usage is billed to **your** OpenAI account.
+
+## Installation (macOS)
+
+1. Download the latest **DemoFlow** `.dmg` for your chip (Apple Silicon or Intel) from the [Releases page](https://github.com/ankur-helak/openscreen/releases).
+2. Open the DMG and drag **DemoFlow** to your Applications folder.
+3. These builds are ad-hoc signed (not notarized), so macOS Gatekeeper will block the first launch. Clear the quarantine flag:
+   ```bash
+   xattr -rd com.apple.quarantine /Applications/DemoFlow.app
+   ```
+   (If that command is itself blocked, give your terminal **Full Disk Access** under **System Settings > Privacy & Security**, then re-run it.)
+4. Launch DemoFlow and grant **Screen Recording** and **Accessibility** permissions under **System Settings > Privacy & Security** when prompted (plus audio capture on macOS 14.2+).
+5. Open **Settings** and paste your **OpenAI API key** (`sk-…`) to enable the AI features.
+
+> [!NOTE]
+> **Upgrading and hitting permission issues?** If DemoFlow won't record even after granting permissions, remove its existing entries under **System Settings > Privacy & Security** (both Screen Recording and Accessibility), reinstall, and grant them again when prompted.
+
+## Setting your OpenAI API key
+
+Create a key at [platform.openai.com/api-keys](https://platform.openai.com/api-keys), then paste it into DemoFlow's **Settings**. It's stored encrypted locally and used only to call OpenAI for the AI features above.
+
+## Build from source
+
+Node **22.x** / npm **10.x** (see `.nvmrc`).
+
+```bash
+npm ci
+npm run build:mac    # compiles the native macOS capture helper, then packages the DMGs into release/<version>/
+```
+
+Other useful scripts: `npm run dev` (hot-reload dev), `npm run lint`, `npx tsc --noEmit`, `npm run test`.
+
+## Platform notes
+
+The editor and export are cross-platform, but **capture** is native only on macOS (ScreenCaptureKit) and Windows (Windows Graphics Capture); Linux uses the browser pipeline (position-only cursor, no native window capture). The prebuilt DemoFlow releases target **macOS**; you can build Windows/Linux from source via `npm run build:win` / `npm run build:linux`.
+
+## Credits & License
+
+DemoFlow is the cloud edition of [Openscreen](https://github.com/ankur-helak/openscreen), an open-source alternative to Screen Studio.
+
+Licensed under the [MIT License](./LICENSE). By using this software you agree the authors are not liable for any issues, damages, or claims arising from its use.
