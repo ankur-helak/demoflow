@@ -31,9 +31,9 @@
 		"zoomOut": "تصغير",
 		"toggleFullScreen": "ملء الشاشة",
 		"recordingStatus": "جاري التسجيل: {{source}}",
-		"about": "حول OpenScreen",
+		"about": "حول DemoFlow",
 		"services": "خدمات",
-		"hide": "إخفاء OpenScreen",
+		"hide": "إخفاء DemoFlow",
 		"hideOthers": "إخفاء الآخرين",
 		"unhide": "إظهار الكل"
 	},

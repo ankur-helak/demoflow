@@ -31,9 +31,9 @@
 		"zoomOut": "Diminuir Zoom",
 		"toggleFullScreen": "Tela Cheia",
 		"recordingStatus": "Gravando: {{source}}",
-		"about": "Sobre o OpenScreen",
+		"about": "Sobre o DemoFlow",
 		"services": "Serviços",
-		"hide": "Ocultar OpenScreen",
+		"hide": "Ocultar DemoFlow",
 		"hideOthers": "Ocultar Outros",
 		"unhide": "Mostrar Todos"
 	},

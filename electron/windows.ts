@@ -181,7 +181,7 @@ export function createEditorWindow(): BrowserWindow {
 		resizable: true,
 		alwaysOnTop: false,
 		skipTaskbar: false,
-		title: "OpenScreen",
+		title: "DemoFlow",
 		backgroundColor: "#09090b",
 		show: false, // shown via ready-to-show to avoid white flash on first load
 		webPreferences: {
@@ -201,7 +201,7 @@ export function createEditorWindow(): BrowserWindow {
 		if (HEADLESS) return;
 		win.show();
 		win.focus();
-		// Make OpenScreen a regular, menu-owning app AND the active app, so the editor window
+		// Make DemoFlow a regular, menu-owning app AND the active app, so the editor window
 		// owns the macOS menu bar (File/Edit/View). Re-assert the activation policy here — not
 		// just at whenReady: on permission-triggered relaunches (parent = System Settings) and
 		// the HUD-overlay-first launch order, the app can still be an accessory ("UIElement") at

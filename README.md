@@ -3,7 +3,7 @@
 
 
 <p align="center">
-  <img src="public/openscreen.png" alt="OpenScreen Logo" width="64" />
+  <img src="public/openscreen.png" alt="DemoFlow Logo" width="64" />
   <br />
   <br />
 	<a href="https://trendshift.io/repositories/17427" target="_blank"><img src="https://trendshift.io/api/badge/repositories/17427" alt="siddharthvaddem%2Fopenscreen | Trendshift" style="width: 256px; height: 64px;" width="256" height="64"/></a>
@@ -12,13 +12,13 @@
   </a>
 </p>
 
-# <p align="center">OpenScreen</p>
+# <p align="center">DemoFlow</p>
 
-<p align="center"><strong>OpenScreen is your free, open-source alternative to Screen Studio.</strong></p>
+<p align="center"><strong>DemoFlow is your free, open-source alternative to Screen Studio.</strong></p>
 
 ## ✨ What's new in this fork (v1.8.1)
 
-This fork builds on upstream OpenScreen with on-device narration + captioning, cloud AI script polishing, and macOS packaging fixes:
+This fork builds on upstream DemoFlow with on-device narration + captioning, cloud AI script polishing, and macOS packaging fixes:
 
 - **AI script polish (cloud, bring-your-own-key)** — rewrite your recorded narration with OpenAI: pick a tone and each transcript segment is polished in place, so your AI voiceover, script-linked captions, and timeline follow automatically. Per-segment revert and full undo are supported. Your API key is stored encrypted on-device and only the segment text is sent — never audio or video.
 - **AI voiceover (cloud, bring-your-own-key)** — generate natural-sounding narration from a script using OpenAI `gpt-4o-mini-tts`. Requires an OpenAI API key (same encrypted key as script polish/doc export/captions/translation); with per-segment audition, timeline-synced preview, and export.
@@ -29,14 +29,14 @@ This fork builds on upstream OpenScreen with on-device narration + captioning, c
 
 📦 **Download:** [macOS DMGs on the Releases page](https://github.com/ankur-helak/openscreen/releases/latest) — Apple Silicon & Intel.
 
-If you don't want to pay $29/month for Screen Studio but want a version that does what most people seem to need - quick, polished product demos and walkthroughs you'd post on X, Reddit or Youtube. OpenScreen does not offer every Screen Studio feature, but covers a lot of the core functionality.
+If you don't want to pay $29/month for Screen Studio but want a version that does what most people seem to need - quick, polished product demos and walkthroughs you'd post on X, Reddit or Youtube. DemoFlow does not offer every Screen Studio feature, but covers a lot of the core functionality.
 
 Screen Studio is an awesome product and this is definitely not a 1:1 clone. If you just want something fully free and open source, this project should cover most of your needs.
 
 **100% free** for both **personal** and **commercial** use. Use it, modify it, distribute it. Please respect the License. 
 
 > [!NOTE]
->Software should be accessible. OpenScreen has no paid tiers, premium features, upsells, or functionality locked behind a paywall.
+>Software should be accessible. DemoFlow has no paid tiers, premium features, upsells, or functionality locked behind a paywall.
 
 <p align="center">
 	<img src="public/demo.png" alt="" style="height: 0.2467; margin-right: 12px;" />
@@ -88,7 +88,7 @@ To uninstall: `brew uninstall --cask openscreen` (add `--zap` to also remove app
 If you'd rather grab the `.dmg` directly from the [Releases page](https://github.com/ankur-helak/openscreen/releases) and encounter Gatekeeper blocking the app, you can bypass it by running the following command in your terminal after installation:
 
 ```bash
-xattr -rd com.apple.quarantine /Applications/Openscreen.app
+xattr -rd com.apple.quarantine /Applications/DemoFlow.app
 ```
 
 Note: Give your terminal Full Disk Access in **System Settings > Privacy & Security** to grant you access and then run the above command.
@@ -96,18 +96,18 @@ Note: Give your terminal Full Disk Access in **System Settings > Privacy & Secur
 After running this command, proceed to **System Preferences > Security & Privacy** to grant the necessary permissions for "screen recording" and "accessibility". Once permissions are granted, you can launch the app.
 
 > [!NOTE]
-> **Upgrading from an older version and hitting permission issues?** If you already had OpenScreen installed and the new version won't record (Screen Recording or Accessibility keep failing even after you grant them), uninstall the old version, remove OpenScreen's existing entries under **System Settings > Privacy & Security** (both Screen Recording and Accessibility), then do a fresh install and grant the permissions again when prompted.
+> **Upgrading from an older version and hitting permission issues?** If you already had DemoFlow installed and the new version won't record (Screen Recording or Accessibility keep failing even after you grant them), uninstall the old version, remove DemoFlow's existing entries under **System Settings > Privacy & Security** (both Screen Recording and Accessibility), then do a fresh install and grant the permissions again when prompted.
 
 ### Windows
 
 Install via [winget](https://learn.microsoft.com/en-us/windows/package-manager/winget/):
 
 ```bash
-winget install SiddharthVaddem.OpenScreen
+winget install SiddharthVaddem.DemoFlow
 ```
 
-To update later: `winget upgrade SiddharthVaddem.OpenScreen`
-To uninstall: `winget uninstall SiddharthVaddem.OpenScreen`
+To update later: `winget upgrade SiddharthVaddem.DemoFlow`
+To uninstall: `winget uninstall SiddharthVaddem.DemoFlow`
 
 If you'd rather grab the `.exe` installer directly, download it from the [Releases page](https://github.com/siddharthvaddem/openscreen/releases).
 
@@ -117,18 +117,18 @@ Three packages are published to the [Releases page](https://github.com/siddharth
 
 **Debian / Ubuntu / Pop!_OS (`.deb`)**
 ```bash
-sudo apt install ./Openscreen-Linux-latest.deb
+sudo apt install ./DemoFlow-Linux-latest.deb
 ```
 
 **Arch / Manjaro (`.pacman`)**
 ```bash
-sudo pacman -U Openscreen-Linux-latest.pacman
+sudo pacman -U DemoFlow-Linux-latest.pacman
 ```
 
 **Any distro (`.AppImage`)**
 ```bash
-chmod +x Openscreen-Linux-*.AppImage
-./Openscreen-Linux-*.AppImage
+chmod +x DemoFlow-Linux-*.AppImage
+./DemoFlow-Linux-*.AppImage
 ```
 
 **NixOS / Nix (flake)**
@@ -165,7 +165,7 @@ You may need to grant screen recording permissions depending on your desktop env
 
 **Sandbox error:** If the AppImage fails to launch with a "sandbox" error, run it with `--no-sandbox`:
 ```bash
-./Openscreen-Linux-*.AppImage --no-sandbox
+./DemoFlow-Linux-*.AppImage --no-sandbox
 ```
 
 ### Platform differences
