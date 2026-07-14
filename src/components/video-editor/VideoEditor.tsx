@@ -464,7 +464,9 @@ export default function VideoEditor() {
 				width: exportWidth,
 				height: exportHeight,
 				wallpaper,
-				zoomRegions,
+				// Doc screenshots are a click-guide: capture flat, full-frame views. Applying the
+				// zoom camera would crop away page context, so never bake zoom into them.
+				zoomRegions: [],
 				showShadow: shadowIntensity > 0,
 				shadowIntensity,
 				showBlur,
@@ -479,7 +481,11 @@ export default function VideoEditor() {
 				cursorClickBounce,
 				cursorClipToBounds,
 				cursorTheme,
-				annotationRegions: effectiveAnnotationRegions,
+				// Exclude captions/subtitles — a walkthrough doc shouldn't have the video's
+				// burned-in captions in its screenshots. Other annotations (blur, callouts) stay.
+				annotationRegions: effectiveAnnotationRegions.filter(
+					(a) => a.annotationSource !== "auto-caption",
+				),
 				cursorTelemetry,
 				cursorClickTimestamps,
 				platform: nativePlatform ?? "darwin",
