@@ -87,6 +87,7 @@ describe("deriveSteps", () => {
 		expect(steps).toHaveLength(3);
 		// No interactions at all → every step captures at its span end.
 		expect(steps[0].screenshotMs).toBe(1000);
+		expect(steps[1].screenshotMs).toBe(5000);
 		expect(steps[2].screenshotMs).toBe(6000);
 	});
 
