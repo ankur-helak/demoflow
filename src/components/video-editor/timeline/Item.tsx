@@ -106,12 +106,16 @@ export default function Item({
 						onSelect?.();
 					}}
 				>
+					{/* Edge resize handles. 10px wide to match dnd-timeline's resize grab zone; the
+					    content above is pointer-transparent so hovering an edge always reaches these
+					    and shows the col-resize cursor (col-resize also keeps timeline scrub from
+					    stealing the gesture — see shouldStartTimelineScrub). */}
 					<div
 						className={cn(glassStyles.zoomEndCap, glassStyles.left)}
 						style={{
 							cursor: "col-resize",
 							pointerEvents: "auto",
-							width: 8,
+							width: 10,
 							opacity: 0.9,
 							background: endCapColor,
 						}}
@@ -122,14 +126,18 @@ export default function Item({
 						style={{
 							cursor: "col-resize",
 							pointerEvents: "auto",
-							width: 8,
+							width: 10,
 							opacity: 0.9,
 							background: endCapColor,
 						}}
 						title="Resize right"
 					/>
-					{/* Content */}
-					<div className="relative z-10 flex min-w-0 flex-col items-center justify-center text-white/90 opacity-85 group-hover:opacity-100 transition-opacity select-none overflow-hidden px-3">
+					{/* Content — pointer-transparent so the edge handles above receive hover; the
+					    body's move (cursor-grab) still comes from the glass beneath. */}
+					<div
+						style={{ pointerEvents: "none" }}
+						className="relative z-10 flex min-w-0 flex-col items-center justify-center text-white/90 opacity-85 group-hover:opacity-100 transition-opacity select-none overflow-hidden px-3"
+					>
 						<div className="flex items-center gap-1.5">
 							{isZoom ? (
 								<>
