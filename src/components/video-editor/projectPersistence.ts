@@ -326,6 +326,7 @@ export function normalizeProjectEditor(editor: Partial<ProjectEditorState>): Pro
 						id: region.id,
 						startMs,
 						endMs,
+						source: region.source === "auto" ? "auto" : "manual",
 					};
 				})
 		: [];

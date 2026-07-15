@@ -358,3 +358,18 @@ describe("outputLanguage persistence", () => {
 		expect(normalized.outputLanguage).toBe("es");
 	});
 });
+
+describe("trim region source persistence", () => {
+	it("preserves an auto source and defaults missing source to manual", () => {
+		const normalized = normalizeProjectEditor({
+			trimRegions: [
+				{ id: "trim-1", startMs: 1000, endMs: 2000, source: "auto" },
+				{ id: "trim-2", startMs: 3000, endMs: 4000 },
+			],
+		});
+		expect(normalized.trimRegions).toEqual([
+			{ id: "trim-1", startMs: 1000, endMs: 2000, source: "auto" },
+			{ id: "trim-2", startMs: 3000, endMs: 4000, source: "manual" },
+		]);
+	});
+});

@@ -208,10 +208,18 @@ export const DEFAULT_CURSOR_CLICK_BOUNCE = 2.5;
 export const DEFAULT_CURSOR_CLIP_TO_BOUNDS = false;
 export const DEFAULT_ZOOM_MOTION_BLUR = 0.35;
 
+/**
+ * Origin of a trim region. "auto" marks trims from the auto-remove-dead-space pass;
+ * re-running replaces only these. Editing an auto trim promotes it to "manual" so it
+ * survives. Undefined is treated as "manual" for back-compat.
+ */
+export type TrimRegionSource = "auto" | "manual";
+
 export interface TrimRegion {
 	id: string;
 	startMs: number;
 	endMs: number;
+	source?: TrimRegionSource;
 }
 
 export type AnnotationType = "text" | "image" | "figure" | "blur";
