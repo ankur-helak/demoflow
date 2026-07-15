@@ -152,6 +152,18 @@ describe("buildAutoTrimSuggestions", () => {
 		expect(result.some((s) => 4500 >= s.start && 4500 < s.end)).toBe(false);
 	});
 
+	it("honors clicks even when telemetry is empty (audio-only fallback)", () => {
+		const result = buildAutoTrimSuggestions({
+			peaks: peaksWithGap,
+			videoDurationMs: DURATION,
+			cursorTelemetry: [],
+			clickTimestampsMs: [4500],
+			existingTrims: [],
+		});
+		// The clicked moment must never fall inside a suggested trim.
+		expect(result.some((s) => 4500 >= s.start && 4500 < s.end)).toBe(false);
+	});
+
 	it("trims the un-narrated dead remainder around mid-gap speech", () => {
 		const result = buildAutoTrimSuggestions({
 			peaks: peaksWithGap,

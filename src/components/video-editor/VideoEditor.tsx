@@ -1480,6 +1480,12 @@ export default function VideoEditor() {
 
 	// Auto-trim once per fresh recording: audio decoded, telemetry considered, no existing trims,
 	// feature enabled. Loaded projects are marked processed on load so they're never touched.
+	// One-shot auto-run fires as soon as audio peaks + cursor telemetry are ready. The cloud
+	// transcript typically isn't back yet, so this pass is effectively silence + cursor-idle
+	// gated (audible speech is above the silence threshold; only sub-threshold quiet speech is
+	// unprotected here). The ref guard then locks the result, so the transcript refines only the
+	// manual "Auto-remove dead space" button re-run, not this auto-pass. Intentional for the
+	// offline-first product (a cloud transcript is often absent entirely).
 	const autoTrimProcessedSourceRef = useRef<string | null>(null);
 	useEffect(() => {
 		if (!autoTrimEnabled || !cursorTelemetrySourcePath) return;

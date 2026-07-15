@@ -150,9 +150,9 @@ export function buildAutoTrimSuggestions(input: AutoTrimInput): Span[] {
 		const wEnd = Math.min(t + AUTO_TRIM_GRID_MS, videoDurationMs);
 		const isSilent = peakAbsMaxInRange(peaks, wStart, wEnd, videoDurationMs) < silenceThreshold;
 		const isIdle =
-			telemetry.length === 0 ||
-			(maxCursorDisplacementInWindow(telemetry, wStart, wEnd) < AUTO_TRIM_IDLE_MOVE &&
-				!hasTimestampInWindow(clickTimestampsMs, wStart, wEnd));
+			(telemetry.length === 0 ||
+				maxCursorDisplacementInWindow(telemetry, wStart, wEnd) < AUTO_TRIM_IDLE_MOVE) &&
+			!hasTimestampInWindow(clickTimestampsMs, wStart, wEnd);
 		const isNarrated = spanOverlapsAny(narratedSpans, wStart, wEnd);
 
 		if (isSilent && isIdle && !isNarrated) {
