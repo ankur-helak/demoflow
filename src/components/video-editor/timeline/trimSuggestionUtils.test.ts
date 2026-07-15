@@ -116,12 +116,12 @@ describe("buildAutoTrimSuggestions", () => {
 		expect(result).toHaveLength(0);
 	});
 
-	it("keeps the gap when it is narrated (speech span overlaps)", () => {
+	it("keeps the gap when speech covers the whole gap", () => {
 		const result = buildAutoTrimSuggestions({
 			peaks: peaksWithGap,
 			videoDurationMs: DURATION,
 			cursorTelemetry: [],
-			speechSpansMs: [{ startMs: 3500, endMs: 4500 }],
+			speechSpansMs: [{ startMs: 3000, endMs: 6000 }],
 			existingTrims: [],
 		});
 		expect(result).toHaveLength(0);
@@ -138,7 +138,7 @@ describe("buildAutoTrimSuggestions", () => {
 		expect(result).toHaveLength(0);
 	});
 
-	it("keeps the gap when a click lands inside it", () => {
+	it("never places a trim over a click moment", () => {
 		const result = buildAutoTrimSuggestions({
 			peaks: peaksWithGap,
 			videoDurationMs: DURATION,
@@ -149,7 +149,20 @@ describe("buildAutoTrimSuggestions", () => {
 			clickTimestampsMs: [4500],
 			existingTrims: [],
 		});
-		expect(result).toHaveLength(0);
+		expect(result.some((s) => 4500 >= s.start && 4500 < s.end)).toBe(false);
+	});
+
+	it("trims the un-narrated dead remainder around mid-gap speech", () => {
+		const result = buildAutoTrimSuggestions({
+			peaks: peaksWithGap,
+			videoDurationMs: DURATION,
+			cursorTelemetry: [],
+			speechSpansMs: [{ startMs: 3500, endMs: 4500 }],
+			existingTrims: [],
+		});
+		expect(result).toHaveLength(1);
+		expect(result[0].start).toBeGreaterThanOrEqual(4700);
+		expect(result[0].end).toBeGreaterThanOrEqual(5700);
 	});
 
 	it("ignores gaps shorter than the minimum", () => {

@@ -171,14 +171,6 @@ export function buildAutoTrimSuggestions(input: AutoTrimInput): Span[] {
 	const out: Span[] = [];
 	for (const span of rawSpans) {
 		if (span.endMs - span.startMs < AUTO_TRIM_MIN_DEAD_MS) continue;
-
-		// Check if the raw span (before padding) comes too close to narration or clicks,
-		// as padding would bring it dangerously close to meaningful content.
-		const marginedStart = span.startMs - AUTO_TRIM_EDGE_PADDING_MS;
-		const marginedEnd = span.endMs + AUTO_TRIM_EDGE_PADDING_MS;
-		if (spanOverlapsAny(narratedSpans, marginedStart, marginedEnd)) continue;
-		if (hasTimestampInWindow(clickTimestampsMs, marginedStart, marginedEnd)) continue;
-
 		const padStart = span.startMs > 0 ? span.startMs + AUTO_TRIM_EDGE_PADDING_MS : 0;
 		const padEnd =
 			span.endMs < videoDurationMs ? span.endMs - AUTO_TRIM_EDGE_PADDING_MS : videoDurationMs;
