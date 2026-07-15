@@ -9,6 +9,7 @@ import {
 	Plus,
 	ScanEye,
 	Scissors,
+	Sparkles,
 	WandSparkles,
 	ZoomIn,
 } from "lucide-react";
@@ -67,6 +68,7 @@ interface TimelineEditorProps {
 	onTrimAdded?: (span: Span) => void;
 	onTrimSpanChange?: (id: string, span: Span) => void;
 	onTrimDelete?: (id: string) => void;
+	onAutoTrim?: () => void;
 	selectedTrimId?: string | null;
 	onSelectTrim?: (id: string | null) => void;
 	annotationRegions?: AnnotationRegion[];
@@ -934,6 +936,7 @@ export default function TimelineEditor({
 	onTrimAdded,
 	onTrimSpanChange,
 	onTrimDelete,
+	onAutoTrim,
 	selectedTrimId,
 	onSelectTrim,
 	annotationRegions = [],
@@ -1564,6 +1567,15 @@ export default function TimelineEditor({
 						title={t("buttons.addTrim")}
 					>
 						<Scissors className="w-4 h-4" />
+					</Button>
+					<Button
+						onClick={() => onAutoTrim?.()}
+						variant="ghost"
+						size="icon"
+						className="h-7 w-7 rounded-lg text-slate-400 hover:text-[#ef4444] hover:bg-[#ef4444]/10 transition-all"
+						title={t("buttons.autoTrim")}
+					>
+						<Sparkles className="w-4 h-4" />
 					</Button>
 					<Button
 						onClick={handleAddAnnotation}

@@ -1498,7 +1498,7 @@ export default function VideoEditor() {
 	]);
 
 	// Button action: replace untouched auto trims, keep manual (and promoted) trims, add fresh ones.
-	const _handleAutoTrim = useCallback(() => {
+	const handleAutoTrim = useCallback(() => {
 		if (!audioPeaks) {
 			toast.error(tTimeline("errors.noAudioForAutoTrim"));
 			return;
@@ -3392,6 +3392,7 @@ export default function VideoEditor() {
 									onTrimAdded={handleTrimAdded}
 									onTrimSpanChange={handleTrimSpanChange}
 									onTrimDelete={handleTrimDelete}
+									onAutoTrim={handleAutoTrim}
 									selectedTrimId={selectedTrimId}
 									onSelectTrim={handleSelectTrim}
 									speedRegions={speedRegions}
