@@ -225,6 +225,7 @@
 	},
 	"timeline": {
 		"title": "Timeline",
-		"waveform": "Show Audio Waveform on Trim Track"
+		"waveform": "Show Audio Waveform on Trim Track",
+		"autoTrim": "Auto-remove dead space on new recordings"
 	}
 }

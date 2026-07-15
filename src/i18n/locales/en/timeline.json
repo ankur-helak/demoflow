@@ -9,7 +9,8 @@
 		"addTrim": "Add Trim (T)",
 		"addAnnotation": "Add Annotation (A)",
 		"addBlur": "Add Blur (B)",
-		"addSpeed": "Add Speed (S)"
+		"addSpeed": "Add Speed (S)",
+		"autoTrim": "Auto-remove dead space"
 	},
 	"hints": {
 		"pressZoom": "Press Z to add zoom",
@@ -50,10 +51,14 @@
 		"cannotPlaceTrim": "Cannot place trim here",
 		"trimExistsAtLocation": "Trim already exists at this location or not enough space available.",
 		"cannotPlaceSpeed": "Cannot place speed here",
-		"speedExistsAtLocation": "Speed region already exists at this location or not enough space available."
+		"speedExistsAtLocation": "Speed region already exists at this location or not enough space available.",
+		"noAudioForAutoTrim": "No audio to analyze"
 	},
 	"success": {
 		"addedZoomSuggestions": "Added {{count}} cursor-based zoom suggestion",
-		"addedZoomSuggestionsPlural": "Added {{count}} cursor-based zoom suggestions"
+		"addedZoomSuggestionsPlural": "Added {{count}} cursor-based zoom suggestions",
+		"addedTrimSuggestions": "Removed {{count}} dead section",
+		"addedTrimSuggestionsPlural": "Removed {{count}} dead sections",
+		"noDeadSpaceFound": "No dead space found"
 	}
 }

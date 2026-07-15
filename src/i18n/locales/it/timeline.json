@@ -5,7 +5,8 @@
 		"addTrim": "Aggiungi taglio (T)",
 		"addAnnotation": "Aggiungi annotazione (A)",
 		"addBlur": "Aggiungi sfocatura (B)",
-		"addSpeed": "Aggiungi velocità (S)"
+		"addSpeed": "Aggiungi velocità (S)",
+		"autoTrim": "Auto-remove dead space"
 	},
 	"hints": {
 		"pressZoom": "Premi Z per aggiungere zoom",
@@ -46,10 +47,14 @@
 		"cannotPlaceTrim": "Impossibile posizionare il taglio qui",
 		"trimExistsAtLocation": "Il taglio esiste già in questa posizione o non c'è spazio sufficiente.",
 		"cannotPlaceSpeed": "Impossibile posizionare la velocità qui",
-		"speedExistsAtLocation": "La regione velocità esiste già in questa posizione o non c'è spazio sufficiente."
+		"speedExistsAtLocation": "La regione velocità esiste già in questa posizione o non c'è spazio sufficiente.",
+		"noAudioForAutoTrim": "No audio to analyze"
 	},
 	"success": {
 		"addedZoomSuggestions": "Aggiunto {{count}} suggerimento zoom basato sul cursore",
-		"addedZoomSuggestionsPlural": "Aggiunti {{count}} suggerimenti zoom basati sul cursore"
+		"addedZoomSuggestionsPlural": "Aggiunti {{count}} suggerimenti zoom basati sul cursore",
+		"addedTrimSuggestions": "Removed {{count}} dead section",
+		"addedTrimSuggestionsPlural": "Removed {{count}} dead sections",
+		"noDeadSpaceFound": "No dead space found"
 	}
 }

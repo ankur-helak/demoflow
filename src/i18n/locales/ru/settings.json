@@ -223,6 +223,7 @@
 	},
 	"timeline": {
 		"title": "Шкала времени",
-		"waveform": "Показывать форму волны на треке обрезки"
+		"waveform": "Показывать форму волны на треке обрезки",
+		"autoTrim": "Auto-remove dead space on new recordings"
 	}
 }

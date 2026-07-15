@@ -5,7 +5,8 @@
 		"addTrim": "新增剪輯 (T)",
 		"addAnnotation": "新增標註 (A)",
 		"addSpeed": "新增速度 (S)",
-		"addBlur": "新增模糊 (B)"
+		"addBlur": "新增模糊 (B)",
+		"autoTrim": "Auto-remove dead space"
 	},
 	"hints": {
 		"pressZoom": "按 Z 新增縮放",
@@ -46,10 +47,14 @@
 		"cannotPlaceTrim": "無法在此處放置剪輯",
 		"trimExistsAtLocation": "此位置已存在剪輯或沒有足夠的空間。",
 		"cannotPlaceSpeed": "無法在此處放置速度",
-		"speedExistsAtLocation": "此位置已存在速度區域或沒有足夠的空間。"
+		"speedExistsAtLocation": "此位置已存在速度區域或沒有足夠的空間。",
+		"noAudioForAutoTrim": "No audio to analyze"
 	},
 	"success": {
 		"addedZoomSuggestions": "已新增 {{count}} 個基於游標的縮放建議",
-		"addedZoomSuggestionsPlural": "已新增 {{count}} 個基於游標的縮放建議"
+		"addedZoomSuggestionsPlural": "已新增 {{count}} 個基於游標的縮放建議",
+		"addedTrimSuggestions": "Removed {{count}} dead section",
+		"addedTrimSuggestionsPlural": "Removed {{count}} dead sections",
+		"noDeadSpaceFound": "No dead space found"
 	}
 }

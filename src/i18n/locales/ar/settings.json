@@ -214,6 +214,7 @@
 	},
 	"timeline": {
 		"title": "المخطط الزمني",
-		"waveform": "عرض الموجة الصوتية على مسار القطع"
+		"waveform": "عرض الموجة الصوتية على مسار القطع",
+		"autoTrim": "Auto-remove dead space on new recordings"
 	}
 }

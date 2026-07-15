@@ -214,6 +214,7 @@
 	},
 	"timeline": {
 		"title": "时间轴",
-		"waveform": "在剪辑轨道上显示音频波形"
+		"waveform": "在剪辑轨道上显示音频波形",
+		"autoTrim": "Auto-remove dead space on new recordings"
 	}
 }

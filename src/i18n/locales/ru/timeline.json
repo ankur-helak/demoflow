@@ -5,7 +5,8 @@
 		"addTrim": "Добавить обрезку (T)",
 		"addAnnotation": "Добавить аннотацию (A)",
 		"addBlur": "Добавить размытие (B)",
-		"addSpeed": "Изменить скорость (S)"
+		"addSpeed": "Изменить скорость (S)",
+		"autoTrim": "Auto-remove dead space"
 	},
 	"hints": {
 		"pressZoom": "Нажмите Z для добавления масштабирования",
@@ -46,10 +47,14 @@
 		"cannotPlaceTrim": "Невозможно разместить обрезку здесь",
 		"trimExistsAtLocation": "Обрезка уже существует в этом месте или недостаточно свободного места.",
 		"cannotPlaceSpeed": "Невозможно разместить изменение скорости здесь",
-		"speedExistsAtLocation": "Область изменения скорости уже существует в этом месте или недостаточно свободного места."
+		"speedExistsAtLocation": "Область изменения скорости уже существует в этом месте или недостаточно свободного места.",
+		"noAudioForAutoTrim": "No audio to analyze"
 	},
 	"success": {
 		"addedZoomSuggestions": "Добавлено {{count}} предложение масштабирования на основе курсора",
-		"addedZoomSuggestionsPlural": "Добавлено {{count}} предложений масштабирования на основе курсора"
+		"addedZoomSuggestionsPlural": "Добавлено {{count}} предложений масштабирования на основе курсора",
+		"addedTrimSuggestions": "Removed {{count}} dead section",
+		"addedTrimSuggestionsPlural": "Removed {{count}} dead sections",
+		"noDeadSpaceFound": "No dead space found"
 	}
 }

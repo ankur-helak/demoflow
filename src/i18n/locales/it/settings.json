@@ -222,6 +222,7 @@
 	},
 	"timeline": {
 		"title": "Timeline",
-		"waveform": "Mostra la forma d'onda sulla traccia di ritaglio"
+		"waveform": "Mostra la forma d'onda sulla traccia di ritaglio",
+		"autoTrim": "Auto-remove dead space on new recordings"
 	}
 }

@@ -214,6 +214,7 @@
 	},
 	"timeline": {
 		"title": "Zaman Tüneli",
-		"waveform": "Kırpma Parçasında Ses Dalgasını Göster"
+		"waveform": "Kırpma Parçasında Ses Dalgasını Göster",
+		"autoTrim": "Auto-remove dead space on new recordings"
 	}
 }

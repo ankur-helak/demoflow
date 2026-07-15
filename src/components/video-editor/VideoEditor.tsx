@@ -3247,6 +3247,8 @@ export default function VideoEditor() {
 										onBlurChange={(v) => pushState({ showBlur: v })}
 										showTrimWaveform={showTrimWaveform}
 										onTrimWaveformChange={(v) => pushState({ showTrimWaveform: v })}
+										autoTrimEnabled={autoTrimEnabled}
+										onAutoTrimEnabledChange={(v) => pushState({ autoTrimEnabled: v })}
 										motionBlurAmount={motionBlurAmount}
 										onMotionBlurChange={(v) => updateState({ motionBlurAmount: v })}
 										onMotionBlurCommit={commitState}

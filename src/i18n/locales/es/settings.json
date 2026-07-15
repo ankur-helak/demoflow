@@ -223,6 +223,7 @@
 	},
 	"timeline": {
 		"title": "Línea de tiempo",
-		"waveform": "Mostrar forma de onda en pista de recorte"
+		"waveform": "Mostrar forma de onda en pista de recorte",
+		"autoTrim": "Auto-remove dead space on new recordings"
 	}
 }

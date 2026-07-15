@@ -214,6 +214,7 @@
 	},
 	"timeline": {
 		"title": "Dòng thời gian",
-		"waveform": "Hiển thị dạng sóng âm thanh trên rãnh cắt"
+		"waveform": "Hiển thị dạng sóng âm thanh trên rãnh cắt",
+		"autoTrim": "Auto-remove dead space on new recordings"
 	}
 }

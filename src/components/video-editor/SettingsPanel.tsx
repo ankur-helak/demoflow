@@ -271,6 +271,8 @@ interface SettingsPanelProps {
 	onBlurChange?: (showBlur: boolean) => void;
 	showTrimWaveform?: boolean;
 	onTrimWaveformChange?: (show: boolean) => void;
+	autoTrimEnabled?: boolean;
+	onAutoTrimEnabledChange?: (on: boolean) => void;
 	motionBlurAmount?: number;
 	onMotionBlurChange?: (amount: number) => void;
 	onMotionBlurCommit?: () => void;
@@ -427,6 +429,8 @@ export function SettingsPanel({
 	onBlurChange,
 	showTrimWaveform = false,
 	onTrimWaveformChange,
+	autoTrimEnabled = true,
+	onAutoTrimEnabledChange,
 	motionBlurAmount = 0,
 	onMotionBlurChange,
 	onMotionBlurCommit,
@@ -1894,6 +1898,16 @@ export function SettingsPanel({
 											<Switch
 												checked={showTrimWaveform}
 												onCheckedChange={onTrimWaveformChange}
+												className="data-[state=checked]:bg-[#34B27B] scale-90 ml-2 shrink-0"
+											/>
+										</div>
+										<div className="flex items-center justify-between p-2 rounded-lg editor-control-surface mt-2">
+											<div className="text-[10px] font-medium text-slate-300">
+												{t("timeline.autoTrim")}
+											</div>
+											<Switch
+												checked={autoTrimEnabled}
+												onCheckedChange={onAutoTrimEnabledChange}
 												className="data-[state=checked]:bg-[#34B27B] scale-90 ml-2 shrink-0"
 											/>
 										</div>

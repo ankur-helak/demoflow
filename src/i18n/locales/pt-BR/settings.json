@@ -206,5 +206,8 @@
 	},
 	"language": {
 		"title": "Idioma"
+	},
+	"timeline": {
+		"autoTrim": "Auto-remove dead space on new recordings"
 	}
 }

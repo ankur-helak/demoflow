@@ -223,6 +223,7 @@
 	},
 	"timeline": {
 		"title": "Montage",
-		"waveform": "Afficher la forme d'onde sur la piste de découpe"
+		"waveform": "Afficher la forme d'onde sur la piste de découpe",
+		"autoTrim": "Auto-remove dead space on new recordings"
 	}
 }

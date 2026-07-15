@@ -223,6 +223,7 @@
 	},
 	"timeline": {
 		"title": "タイムライン",
-		"waveform": "トリムトラックにオーディオ波形を表示"
+		"waveform": "トリムトラックにオーディオ波形を表示",
+		"autoTrim": "Auto-remove dead space on new recordings"
 	}
 }
