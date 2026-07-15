@@ -36,6 +36,8 @@ export interface EditorState {
 	/** Global Auto-Focus toggle: when on, all zooms follow the cursor and the
 	 * per-zoom Focus Mode selector is locked. */
 	autoFocusAll: boolean;
+	/** When on, fresh recordings get auto-trimmed dead space once. User opt-out via settings. */
+	autoTrimEnabled: boolean;
 	trimRegions: TrimRegion[];
 	speedRegions: SpeedRegion[];
 	annotationRegions: AnnotationRegion[];
@@ -66,6 +68,7 @@ export const INITIAL_EDITOR_STATE: EditorState = {
 	zoomRegions: [],
 	autoZoomEnabled: true,
 	autoFocusAll: false,
+	autoTrimEnabled: true,
 	trimRegions: [],
 	speedRegions: [],
 	annotationRegions: [],

@@ -373,3 +373,10 @@ describe("trim region source persistence", () => {
 		]);
 	});
 });
+
+describe("autoTrimEnabled persistence", () => {
+	it("defaults to true when absent and preserves an explicit false", () => {
+		expect(normalizeProjectEditor({}).autoTrimEnabled).toBe(true);
+		expect(normalizeProjectEditor({ autoTrimEnabled: false }).autoTrimEnabled).toBe(false);
+	});
+});

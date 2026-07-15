@@ -82,6 +82,7 @@ export interface ProjectEditorState {
 	zoomRegions: ZoomRegion[];
 	autoZoomEnabled: boolean;
 	autoFocusAll: boolean;
+	autoTrimEnabled: boolean;
 	trimRegions: TrimRegion[];
 	speedRegions: SpeedRegion[];
 	annotationRegions: AnnotationRegion[];
@@ -532,6 +533,7 @@ export function normalizeProjectEditor(editor: Partial<ProjectEditorState>): Pro
 		// on-load auto-suggest pass is gated separately, so this won't add zooms.
 		autoZoomEnabled: typeof editor.autoZoomEnabled === "boolean" ? editor.autoZoomEnabled : true,
 		autoFocusAll: typeof editor.autoFocusAll === "boolean" ? editor.autoFocusAll : false,
+		autoTrimEnabled: typeof editor.autoTrimEnabled === "boolean" ? editor.autoTrimEnabled : true,
 		trimRegions: normalizedTrimRegions,
 		speedRegions: normalizedSpeedRegions,
 		annotationRegions: normalizedAnnotationRegions,
