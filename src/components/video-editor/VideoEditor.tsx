@@ -280,10 +280,16 @@ export default function VideoEditor() {
 	>(null);
 	const playerContainerRef = useRef<HTMLDivElement | null>(null);
 	const cursorTelemetrySourcePath = videoSourcePath ?? (videoPath ? fromFileUrl(videoPath) : null);
-	const { samples: cursorTelemetry, error: cursorTelemetryError } =
-		useCursorTelemetry(cursorTelemetrySourcePath);
-	const { data: cursorRecordingData, error: cursorRecordingDataError } =
-		useCursorRecordingData(cursorTelemetrySourcePath);
+	const {
+		samples: cursorTelemetry,
+		error: cursorTelemetryError,
+		loading: cursorTelemetryLoading,
+	} = useCursorTelemetry(cursorTelemetrySourcePath);
+	const {
+		data: cursorRecordingData,
+		error: cursorRecordingDataError,
+		loading: cursorRecordingDataLoading,
+	} = useCursorRecordingData(cursorTelemetrySourcePath);
 	const cursorClickTimestamps = useMemo<number[]>(() => {
 		const recordingClicks =
 			cursorRecordingData?.samples
@@ -1479,6 +1485,11 @@ export default function VideoEditor() {
 		if (!autoTrimEnabled || !cursorTelemetrySourcePath) return;
 		if (autoTrimProcessedSourceRef.current === cursorTelemetrySourcePath) return;
 		if (!audioPeaks || duration <= 0) return; // wait for peaks to decode
+		// Wait for cursor signals to finish loading so the detector runs with complete
+		// telemetry. Otherwise empty samples make every window read as idle and the ref
+		// locks that (over-trimmed) result in. Genuine no-telemetry recordings still fall
+		// back to audio-only once loading completes with empty samples.
+		if (cursorTelemetryLoading || cursorRecordingDataLoading) return;
 		if (trimRegions.length > 0) {
 			autoTrimProcessedSourceRef.current = cursorTelemetrySourcePath;
 			return;
@@ -1492,6 +1503,8 @@ export default function VideoEditor() {
 		cursorTelemetrySourcePath,
 		audioPeaks,
 		duration,
+		cursorTelemetryLoading,
+		cursorRecordingDataLoading,
 		trimRegions,
 		buildAutoTrimRegions,
 		pushState,
