@@ -35,11 +35,16 @@ describe("computeGlobalPeakMax", () => {
 });
 
 describe("peakAbsMaxInRange", () => {
-	it("reads only the blocks overlapping the window", () => {
+	it("returns the peak for windows in loud vs quiet regions", () => {
 		// 10s, 100 blocks (1 block = 100ms). Loud only around 5000ms.
 		const peaks = makePeaks(10_000, 100, (ms) => (ms >= 4900 && ms < 5100 ? 0.8 : 0.01));
 		expect(peakAbsMaxInRange(peaks, 4900, 5100, 10_000)).toBeCloseTo(0.8, 1);
 		expect(peakAbsMaxInRange(peaks, 1000, 1100, 10_000)).toBeLessThan(0.05);
+	});
+	it("handles windows at the timeline start and end", () => {
+		const peaks = makePeaks(10_000, 100, () => 0.5);
+		expect(peakAbsMaxInRange(peaks, 0, 100, 10_000)).toBeCloseTo(0.5);
+		expect(peakAbsMaxInRange(peaks, 9900, 10_000, 10_000)).toBeCloseTo(0.5);
 	});
 });
 
