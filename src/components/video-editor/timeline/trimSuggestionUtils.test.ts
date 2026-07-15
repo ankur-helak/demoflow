@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CursorTelemetryPoint } from "../types";
 import {
+	buildAutoTrimSuggestions,
 	computeGlobalPeakMax,
 	hasTimestampInWindow,
 	maxCursorDisplacementInWindow,
@@ -77,5 +78,131 @@ describe("spanOverlapsAny", () => {
 		const spans = [{ startMs: 1000, endMs: 2000 }];
 		expect(spanOverlapsAny(spans, 1500, 2500)).toBe(true);
 		expect(spanOverlapsAny(spans, 2000, 3000)).toBe(false);
+	});
+});
+
+describe("buildAutoTrimSuggestions", () => {
+	const DURATION = 10_000;
+	const N = 2000; // 200 blocks/sec, matching the real worker
+	// Loud everywhere except a silent gap [3000, 6000).
+	const peaksWithGap = makePeaks(DURATION, N, (ms) => (ms >= 3000 && ms < 6000 ? 0.0 : 0.8));
+
+	it("suggests one padded trim over a silent, idle, un-narrated gap", () => {
+		const result = buildAutoTrimSuggestions({
+			peaks: peaksWithGap,
+			videoDurationMs: DURATION,
+			cursorTelemetry: [], // empty ⇒ idle everywhere (audio-only fallback)
+			existingTrims: [],
+		});
+		expect(result).toHaveLength(1);
+		expect(result[0].start).toBeGreaterThanOrEqual(3200);
+		expect(result[0].start).toBeLessThanOrEqual(3300);
+		expect(result[0].end).toBeGreaterThanOrEqual(5700);
+		expect(result[0].end).toBeLessThanOrEqual(5800);
+	});
+
+	it("keeps the gap when the cursor is moving through it", () => {
+		const moving = [
+			{ timeMs: 3000, cx: 0.1, cy: 0.1 },
+			{ timeMs: 4500, cx: 0.9, cy: 0.9 },
+			{ timeMs: 6000, cx: 0.1, cy: 0.1 },
+		];
+		const result = buildAutoTrimSuggestions({
+			peaks: peaksWithGap,
+			videoDurationMs: DURATION,
+			cursorTelemetry: moving,
+			existingTrims: [],
+		});
+		expect(result).toHaveLength(0);
+	});
+
+	it("keeps the gap when it is narrated (speech span overlaps)", () => {
+		const result = buildAutoTrimSuggestions({
+			peaks: peaksWithGap,
+			videoDurationMs: DURATION,
+			cursorTelemetry: [],
+			speechSpansMs: [{ startMs: 3500, endMs: 4500 }],
+			existingTrims: [],
+		});
+		expect(result).toHaveLength(0);
+	});
+
+	it("keeps the gap when covered by a voiceover span", () => {
+		const result = buildAutoTrimSuggestions({
+			peaks: peaksWithGap,
+			videoDurationMs: DURATION,
+			cursorTelemetry: [],
+			voiceoverSpansMs: [{ startMs: 3000, endMs: 6000 }],
+			existingTrims: [],
+		});
+		expect(result).toHaveLength(0);
+	});
+
+	it("keeps the gap when a click lands inside it", () => {
+		const result = buildAutoTrimSuggestions({
+			peaks: peaksWithGap,
+			videoDurationMs: DURATION,
+			cursorTelemetry: [
+				{ timeMs: 3000, cx: 0.5, cy: 0.5 },
+				{ timeMs: 6000, cx: 0.5, cy: 0.5 },
+			],
+			clickTimestampsMs: [4500],
+			existingTrims: [],
+		});
+		expect(result).toHaveLength(0);
+	});
+
+	it("ignores gaps shorter than the minimum", () => {
+		const shortGap = makePeaks(DURATION, N, (ms) => (ms >= 3000 && ms < 4000 ? 0.0 : 0.8));
+		const result = buildAutoTrimSuggestions({
+			peaks: shortGap,
+			videoDurationMs: DURATION,
+			cursorTelemetry: [],
+			existingTrims: [],
+		});
+		expect(result).toHaveLength(0);
+	});
+
+	it("cuts a leading silent span flush to 0 (no left padding)", () => {
+		const leading = makePeaks(DURATION, N, (ms) => (ms < 3000 ? 0.0 : 0.8));
+		const result = buildAutoTrimSuggestions({
+			peaks: leading,
+			videoDurationMs: DURATION,
+			cursorTelemetry: [],
+			existingTrims: [],
+		});
+		expect(result).toHaveLength(1);
+		expect(result[0].start).toBe(0);
+		expect(result[0].end).toBeGreaterThanOrEqual(2700);
+		expect(result[0].end).toBeLessThanOrEqual(2800);
+	});
+
+	it("drops a suggestion that overlaps an existing trim", () => {
+		const result = buildAutoTrimSuggestions({
+			peaks: peaksWithGap,
+			videoDurationMs: DURATION,
+			cursorTelemetry: [],
+			existingTrims: [{ startMs: 3000, endMs: 6000 }],
+		});
+		expect(result).toHaveLength(0);
+	});
+
+	it("returns [] when peaks are null or duration is zero", () => {
+		expect(
+			buildAutoTrimSuggestions({
+				peaks: null,
+				videoDurationMs: DURATION,
+				cursorTelemetry: [],
+				existingTrims: [],
+			}),
+		).toEqual([]);
+		expect(
+			buildAutoTrimSuggestions({
+				peaks: peaksWithGap,
+				videoDurationMs: 0,
+				cursorTelemetry: [],
+				existingTrims: [],
+			}),
+		).toEqual([]);
 	});
 });

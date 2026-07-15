@@ -1,5 +1,7 @@
+import type { Span } from "dnd-timeline";
 import type { CursorTelemetryPoint } from "../types";
 import { interpolateCursorAt } from "../videoPlayback/cursorFollowUtils";
+import { normalizeCursorTelemetry } from "./zoomSuggestionUtils";
 
 /** Grid resolution for the dead-space scan (ms). */
 export const AUTO_TRIM_GRID_MS = 100;
@@ -98,4 +100,92 @@ export function hasTimestampInWindow(
 /** True when [startMs, endMs) overlaps any span (half-open). */
 export function spanOverlapsAny(spans: TimeSpanMs[], startMs: number, endMs: number): boolean {
 	return spans.some((s) => endMs > s.startMs && startMs < s.endMs);
+}
+
+export interface AutoTrimInput {
+	/** Audio peak envelope from useAudioPeaks; null when there is no decodable audio. */
+	peaks: Float32Array | null;
+	videoDurationMs: number;
+	cursorTelemetry: CursorTelemetryPoint[];
+	/** Click timestamps (ms) — a click in a window keeps it. */
+	clickTimestampsMs?: number[];
+	/** Source-time spans where speech occurs (from transcript words). */
+	speechSpansMs?: TimeSpanMs[];
+	/** Source-time spans covered by AI voiceover clips. */
+	voiceoverSpansMs?: TimeSpanMs[];
+	/** Existing trims (manual + promoted) to avoid overlapping. */
+	existingTrims: TimeSpanMs[];
+}
+
+/**
+ * Detect dead space (silent + cursor-idle + un-narrated) and return non-overlapping trim spans.
+ * Pure; shared by the on-load auto-run and the toolbar button. Returns [] when there is no audio.
+ */
+export function buildAutoTrimSuggestions(input: AutoTrimInput): Span[] {
+	const {
+		peaks,
+		videoDurationMs,
+		cursorTelemetry,
+		clickTimestampsMs = [],
+		speechSpansMs = [],
+		voiceoverSpansMs = [],
+		existingTrims,
+	} = input;
+
+	if (!peaks || peaks.length === 0 || videoDurationMs <= 0) return [];
+
+	const globalMax = computeGlobalPeakMax(peaks);
+	const silenceThreshold = Math.max(
+		AUTO_TRIM_SILENCE_ABS_FLOOR,
+		AUTO_TRIM_SILENCE_RATIO * globalMax,
+	);
+	const telemetry = normalizeCursorTelemetry(cursorTelemetry, videoDurationMs);
+	const narratedSpans = [...speechSpansMs, ...voiceoverSpansMs];
+
+	// 1. Grid-walk → coalesce contiguous dead windows into raw spans.
+	const rawSpans: TimeSpanMs[] = [];
+	let current: TimeSpanMs | null = null;
+	for (let t = 0; t < videoDurationMs; t += AUTO_TRIM_GRID_MS) {
+		const wStart = t;
+		const wEnd = Math.min(t + AUTO_TRIM_GRID_MS, videoDurationMs);
+		const isSilent = peakAbsMaxInRange(peaks, wStart, wEnd, videoDurationMs) < silenceThreshold;
+		const isIdle =
+			telemetry.length === 0 ||
+			(maxCursorDisplacementInWindow(telemetry, wStart, wEnd) < AUTO_TRIM_IDLE_MOVE &&
+				!hasTimestampInWindow(clickTimestampsMs, wStart, wEnd));
+		const isNarrated = spanOverlapsAny(narratedSpans, wStart, wEnd);
+
+		if (isSilent && isIdle && !isNarrated) {
+			if (current && current.endMs === wStart) {
+				current.endMs = wEnd;
+			} else {
+				current = { startMs: wStart, endMs: wEnd };
+				rawSpans.push(current);
+			}
+		} else {
+			current = null;
+		}
+	}
+
+	// 2. Min-length → edge padding → overlap filtering.
+	const out: Span[] = [];
+	for (const span of rawSpans) {
+		if (span.endMs - span.startMs < AUTO_TRIM_MIN_DEAD_MS) continue;
+
+		// Check if the raw span (before padding) comes too close to narration or clicks,
+		// as padding would bring it dangerously close to meaningful content.
+		const marginedStart = span.startMs - AUTO_TRIM_EDGE_PADDING_MS;
+		const marginedEnd = span.endMs + AUTO_TRIM_EDGE_PADDING_MS;
+		if (spanOverlapsAny(narratedSpans, marginedStart, marginedEnd)) continue;
+		if (hasTimestampInWindow(clickTimestampsMs, marginedStart, marginedEnd)) continue;
+
+		const padStart = span.startMs > 0 ? span.startMs + AUTO_TRIM_EDGE_PADDING_MS : 0;
+		const padEnd =
+			span.endMs < videoDurationMs ? span.endMs - AUTO_TRIM_EDGE_PADDING_MS : videoDurationMs;
+		if (padEnd - padStart < AUTO_TRIM_MIN_KEPT_MS) continue;
+		if (spanOverlapsAny(existingTrims, padStart, padEnd)) continue;
+		out.push({ start: Math.round(padStart), end: Math.round(padEnd) });
+	}
+
+	return out.sort((a, b) => a.start - b.start);
 }
