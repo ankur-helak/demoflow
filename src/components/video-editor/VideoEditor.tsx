@@ -101,6 +101,7 @@ import {
 } from "./projectPersistence";
 import { SettingsPanel } from "./SettingsPanel";
 import TimelineEditor from "./timeline/TimelineEditor";
+import { buildAutoTrimSuggestions, type TimeSpanMs } from "./timeline/trimSuggestionUtils";
 import { buildAutoZoomSuggestions } from "./timeline/zoomSuggestionUtils";
 import {
 	type AnnotationRegion,
@@ -332,6 +333,7 @@ export default function VideoEditor() {
 	const { locale, setLocale, t: rawT } = useI18n();
 	const t = useScopedT("editor");
 	const ts = useScopedT("settings");
+	const tTimeline = useScopedT("timeline");
 	const voT = useScopedT("voiceover");
 	const dt = useScopedT("docExport");
 	const availableLocales = getAvailableLocales();
@@ -689,6 +691,7 @@ export default function VideoEditor() {
 			// A loaded project keeps its zooms exactly as saved, so never auto-suggest
 			// over it (even if it has zero zooms because the user deleted them all).
 			autoProcessedSourceRef.current = sourcePath;
+			autoTrimProcessedSourceRef.current = sourcePath;
 
 			pushState({
 				wallpaper: normalizedEditor.wallpaper,
@@ -1403,6 +1406,45 @@ export default function VideoEditor() {
 		[cursorTelemetry, duration, autoFocusAll],
 	);
 
+	// Builds fresh "auto" trim regions over silent + cursor-idle + un-narrated dead space,
+	// avoiding overlap with the supplied existing trims. Shared by the on-load pass and the button.
+	const buildAutoTrimRegions = useCallback(
+		(existingTrims: TrimRegion[]): TrimRegion[] => {
+			const videoDurationMs = Math.round(duration * 1000);
+			const speechSpansMs: TimeSpanMs[] = (transcript?.segments ?? []).map((s) => ({
+				startMs: Math.round(s.startSec * 1000),
+				endMs: Math.round(s.endSec * 1000),
+			}));
+			const voiceoverSpansMs: TimeSpanMs[] = voiceover.enabled
+				? voiceover.segments.map((s) => ({ startMs: s.sourceStartMs, endMs: s.sourceEndMs }))
+				: [];
+			const spans = buildAutoTrimSuggestions({
+				peaks: audioPeaks,
+				videoDurationMs,
+				cursorTelemetry,
+				clickTimestampsMs: cursorClickTimestamps,
+				speechSpansMs,
+				voiceoverSpansMs,
+				existingTrims: existingTrims.map((t) => ({ startMs: t.startMs, endMs: t.endMs })),
+			});
+			return spans.map((span) => ({
+				id: `trim-${nextTrimIdRef.current++}`,
+				startMs: Math.round(span.start),
+				endMs: Math.round(span.end),
+				source: "auto" as const,
+			}));
+		},
+		[
+			audioPeaks,
+			duration,
+			cursorTelemetry,
+			cursorClickTimestamps,
+			transcript,
+			voiceover.enabled,
+			voiceover.segments,
+		],
+	);
+
 	// Auto-suggest zooms once per fresh recording (no existing zooms, telemetry
 	// available, wand enabled). Loaded projects are marked processed elsewhere so
 	// they're never touched. The ref guard runs this once per source and survives undo.
@@ -1429,6 +1471,51 @@ export default function VideoEditor() {
 		buildAutoZoomRegions,
 		pushState,
 	]);
+
+	// Auto-trim once per fresh recording: audio decoded, telemetry considered, no existing trims,
+	// feature enabled. Loaded projects are marked processed on load so they're never touched.
+	const autoTrimProcessedSourceRef = useRef<string | null>(null);
+	useEffect(() => {
+		if (!autoTrimEnabled || !cursorTelemetrySourcePath) return;
+		if (autoTrimProcessedSourceRef.current === cursorTelemetrySourcePath) return;
+		if (!audioPeaks || duration <= 0) return; // wait for peaks to decode
+		if (trimRegions.length > 0) {
+			autoTrimProcessedSourceRef.current = cursorTelemetrySourcePath;
+			return;
+		}
+		const newRegions = buildAutoTrimRegions([]);
+		autoTrimProcessedSourceRef.current = cursorTelemetrySourcePath;
+		if (newRegions.length === 0) return;
+		pushState((prev) => ({ trimRegions: [...prev.trimRegions, ...newRegions] }));
+	}, [
+		autoTrimEnabled,
+		cursorTelemetrySourcePath,
+		audioPeaks,
+		duration,
+		trimRegions,
+		buildAutoTrimRegions,
+		pushState,
+	]);
+
+	// Button action: replace untouched auto trims, keep manual (and promoted) trims, add fresh ones.
+	const _handleAutoTrim = useCallback(() => {
+		if (!audioPeaks) {
+			toast.error(tTimeline("errors.noAudioForAutoTrim"));
+			return;
+		}
+		const manualTrims = trimRegions.filter((region) => region.source !== "auto");
+		const fresh = buildAutoTrimRegions(manualTrims);
+		if (fresh.length === 0) {
+			toast.info(tTimeline("success.noDeadSpaceFound"));
+			return;
+		}
+		pushState({ trimRegions: [...manualTrims, ...fresh] });
+		toast.success(
+			fresh.length === 1
+				? tTimeline("success.addedTrimSuggestions", { count: fresh.length })
+				: tTimeline("success.addedTrimSuggestionsPlural", { count: fresh.length }),
+		);
+	}, [audioPeaks, trimRegions, buildAutoTrimRegions, pushState, tTimeline]);
 
 	// Wand toggle: ON regenerates suggestions around existing zooms; OFF removes
 	// only untouched auto zooms (manual and edited-to-manual survive).
@@ -1471,6 +1558,7 @@ export default function VideoEditor() {
 				id,
 				startMs: Math.round(span.start),
 				endMs: Math.round(span.end),
+				source: "manual",
 			};
 			pushState((prev) => ({ trimRegions: [...prev.trimRegions, newRegion] }));
 			setSelectedTrimId(id);
@@ -1509,6 +1597,7 @@ export default function VideoEditor() {
 								...region,
 								startMs: Math.round(span.start),
 								endMs: Math.round(span.end),
+								source: "manual",
 							}
 						: region,
 				),
