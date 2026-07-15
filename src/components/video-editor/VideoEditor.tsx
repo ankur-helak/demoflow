@@ -22,6 +22,7 @@ import {
 } from "@/components/ui/select";
 import { useI18n, useScopedT } from "@/contexts/I18nContext";
 import { useShortcuts } from "@/contexts/ShortcutsContext";
+import { useAudioPeaks } from "@/hooks/useAudioPeaks";
 import { useDocExport } from "@/hooks/useDocExport";
 import { INITIAL_EDITOR_STATE, useEditorHistory } from "@/hooks/useEditorHistory";
 import { useLocalization } from "@/hooks/useLocalization";
@@ -295,6 +296,8 @@ export default function VideoEditor() {
 			.filter((sample) => isClickInteractionType(sample.interactionType))
 			.map((sample) => sample.timeMs);
 	}, [cursorRecordingData, cursorTelemetry]);
+
+	const audioPeaks = useAudioPeaks(videoPath ?? undefined);
 
 	// Cursor & motion blur visual settings (non-undoable preferences)
 	const [showCursor, setShowCursor] = useState(DEFAULT_CURSOR_SETTINGS.show);
@@ -3333,6 +3336,7 @@ export default function VideoEditor() {
 									}
 									videoUrl={videoPath ?? undefined}
 									showTrimWaveform={showTrimWaveform}
+									peaks={audioPeaks}
 									voiceoverEnabled={voiceover.enabled}
 									voiceoverSegments={voiceover.segments}
 									voiceoverStatuses={voiceoverStatuses}

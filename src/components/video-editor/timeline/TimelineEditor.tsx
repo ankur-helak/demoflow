@@ -24,7 +24,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useScopedT } from "@/contexts/I18nContext";
 import { useShortcuts } from "@/contexts/ShortcutsContext";
-import { useAudioPeaks } from "@/hooks/useAudioPeaks";
 import { matchesShortcut } from "@/lib/shortcuts";
 import { cn } from "@/lib/utils";
 import type { SegmentSynthStatus, VoiceoverSegment } from "@/lib/voiceover/types";
@@ -98,6 +97,8 @@ interface TimelineEditorProps {
 	onAspectRatioChange: (aspectRatio: AspectRatio) => void;
 	videoUrl?: string;
 	showTrimWaveform?: boolean;
+	/** Precomputed audio peaks ([min,max] pairs). Lifted from VideoEditor so audio decodes once. */
+	peaks?: Float32Array | null;
 	/** Opens the auto-captions flow. When omitted, the captions button is hidden. */
 	onGenerateCaptions?: () => void;
 	isGeneratingCaptions?: boolean;
@@ -577,8 +578,8 @@ function Timeline({
 	selectedBlurId,
 	selectedSpeedId,
 	keyframes = [],
-	videoUrl,
 	showTrimWaveform = false,
+	peaks,
 	voiceoverEnabled,
 	voiceoverSegments,
 	voiceoverStatuses,
@@ -602,8 +603,8 @@ function Timeline({
 	selectedBlurId?: string | null;
 	selectedSpeedId?: string | null;
 	keyframes?: { id: string; time: number }[];
-	videoUrl?: string;
 	showTrimWaveform?: boolean;
+	peaks?: Float32Array | null;
 	voiceoverEnabled?: boolean;
 	voiceoverSegments?: VoiceoverSegment[];
 	voiceoverStatuses?: Record<string, SegmentSynthStatus>;
@@ -617,7 +618,6 @@ function Timeline({
 	const localTimelineRef = useRef<HTMLDivElement | null>(null);
 	const isScrubbingTimelineRef = useRef(false);
 	const scrubPointerIdRef = useRef<number | null>(null);
-	const peaks = useAudioPeaks(showTrimWaveform ? videoUrl : undefined);
 
 	const setRefs = useCallback(
 		(node: HTMLDivElement | null) => {
@@ -822,7 +822,7 @@ function Timeline({
 				background={
 					showTrimWaveform ? (
 						<BackgroundWaveform
-							peaks={peaks}
+							peaks={peaks ?? null}
 							videoDurationMs={videoDurationMs}
 							topInset={3}
 							bottomInset={3}
@@ -964,6 +964,7 @@ export default function TimelineEditor({
 	onAspectRatioChange,
 	videoUrl,
 	showTrimWaveform = false,
+	peaks,
 	onGenerateCaptions,
 	isGeneratingCaptions = false,
 	captionsLabel,
@@ -1701,8 +1702,8 @@ export default function TimelineEditor({
 						selectedBlurId={selectedBlurId}
 						selectedSpeedId={selectedSpeedId}
 						keyframes={keyframes}
-						videoUrl={videoUrl}
 						showTrimWaveform={showTrimWaveform}
+						peaks={peaks}
 						voiceoverEnabled={voiceoverEnabled}
 						voiceoverSegments={voiceoverSegments}
 						voiceoverStatuses={voiceoverStatuses}
