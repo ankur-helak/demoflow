@@ -18,6 +18,8 @@ export const AUTO_TRIM_SILENCE_ABS_FLOOR = 0.01;
 /** Max normalized cursor displacement within a window still considered idle. */
 export const AUTO_TRIM_IDLE_MOVE = 0.015;
 
+export type AutoTrimAudioMode = "raw" | "narration";
+
 export interface TimeSpanMs {
 	startMs: number;
 	endMs: number;
@@ -102,19 +104,30 @@ export function spanOverlapsAny(spans: TimeSpanMs[], startMs: number, endMs: num
 	return spans.some((s) => endMs > s.startMs && startMs < s.endMs);
 }
 
+/** True when any anchor falls in [startMs, endMs). Used to guard voiceover segment anchors. */
+export function spanContainsAnchor(startMs: number, endMs: number, anchorsMs: number[]): boolean {
+	return anchorsMs.some((a) => a >= startMs && a < endMs);
+}
+
 export interface AutoTrimInput {
-	/** Audio peak envelope from useAudioPeaks; null when there is no decodable audio. */
-	peaks: Float32Array | null;
+	/** "raw" = decide silence from the recording waveform; "narration" = from voiceover coverage. */
+	mode?: AutoTrimAudioMode;
 	videoDurationMs: number;
 	cursorTelemetry: CursorTelemetryPoint[];
 	/** Click timestamps (ms) — a click in a window keeps it. */
 	clickTimestampsMs?: number[];
-	/** Source-time spans where speech occurs (from transcript words). */
-	speechSpansMs?: TimeSpanMs[];
-	/** Source-time spans covered by AI voiceover clips. */
-	voiceoverSpansMs?: TimeSpanMs[];
 	/** Existing trims (manual + promoted) to avoid overlapping. */
 	existingTrims: TimeSpanMs[];
+	/** raw mode: audio peak envelope from useAudioPeaks; null when there is no decodable audio. */
+	peaks?: Float32Array | null;
+	/** raw mode: source-time spans where speech occurs (from transcript words). */
+	speechSpansMs?: TimeSpanMs[];
+	/** raw mode: source-time spans covered by AI voiceover (legacy keep-regions). */
+	voiceoverSpansMs?: TimeSpanMs[];
+	/** narration mode: source-time spans the voiceover clips play over. */
+	narratedSpansMs?: TimeSpanMs[];
+	/** Voiceover segment source anchors — a trim must never cross one (would drop the narration). */
+	segmentAnchorsMs?: number[];
 }
 
 /**
@@ -123,24 +136,29 @@ export interface AutoTrimInput {
  */
 export function buildAutoTrimSuggestions(input: AutoTrimInput): Span[] {
 	const {
-		peaks,
+		mode = "raw",
 		videoDurationMs,
 		cursorTelemetry,
 		clickTimestampsMs = [],
+		existingTrims,
+		peaks = null,
 		speechSpansMs = [],
 		voiceoverSpansMs = [],
-		existingTrims,
+		narratedSpansMs = [],
+		segmentAnchorsMs = [],
 	} = input;
 
-	if (!peaks || peaks.length === 0 || videoDurationMs <= 0) return [];
+	if (videoDurationMs <= 0) return [];
+	if (mode === "raw" && (!peaks || peaks.length === 0)) return [];
+	if (mode === "narration" && narratedSpansMs.length === 0) return [];
 
-	const globalMax = computeGlobalPeakMax(peaks);
-	const silenceThreshold = Math.max(
-		AUTO_TRIM_SILENCE_ABS_FLOOR,
-		AUTO_TRIM_SILENCE_RATIO * globalMax,
-	);
 	const telemetry = normalizeCursorTelemetry(cursorTelemetry, videoDurationMs);
-	const narratedSpans = [...speechSpansMs, ...voiceoverSpansMs];
+	const silenceThreshold =
+		mode === "raw" && peaks
+			? Math.max(AUTO_TRIM_SILENCE_ABS_FLOOR, AUTO_TRIM_SILENCE_RATIO * computeGlobalPeakMax(peaks))
+			: 0;
+	const narratedSpans =
+		mode === "narration" ? narratedSpansMs : [...speechSpansMs, ...voiceoverSpansMs];
 
 	// 1. Grid-walk → coalesce contiguous dead windows into raw spans.
 	const rawSpans: TimeSpanMs[] = [];
@@ -148,7 +166,12 @@ export function buildAutoTrimSuggestions(input: AutoTrimInput): Span[] {
 	for (let t = 0; t < videoDurationMs; t += AUTO_TRIM_GRID_MS) {
 		const wStart = t;
 		const wEnd = Math.min(t + AUTO_TRIM_GRID_MS, videoDurationMs);
-		const isSilent = peakAbsMaxInRange(peaks, wStart, wEnd, videoDurationMs) < silenceThreshold;
+		// Narration mode: the output is a silent baseline except under clips, so amplitude is
+		// meaningless — coverage alone decides. Raw mode: gate on the recording waveform.
+		const isSilent =
+			mode === "narration" ||
+			(peaks !== null &&
+				peakAbsMaxInRange(peaks, wStart, wEnd, videoDurationMs) < silenceThreshold);
 		const isIdle =
 			(telemetry.length === 0 ||
 				maxCursorDisplacementInWindow(telemetry, wStart, wEnd) < AUTO_TRIM_IDLE_MOVE) &&
@@ -167,7 +190,7 @@ export function buildAutoTrimSuggestions(input: AutoTrimInput): Span[] {
 		}
 	}
 
-	// 2. Min-length → edge padding → overlap filtering.
+	// 2. Min-length → edge padding → overlap + anchor filtering.
 	const out: Span[] = [];
 	for (const span of rawSpans) {
 		if (span.endMs - span.startMs < AUTO_TRIM_MIN_DEAD_MS) continue;
@@ -176,6 +199,8 @@ export function buildAutoTrimSuggestions(input: AutoTrimInput): Span[] {
 			span.endMs < videoDurationMs ? span.endMs - AUTO_TRIM_EDGE_PADDING_MS : videoDurationMs;
 		if (padEnd - padStart < AUTO_TRIM_MIN_KEPT_MS) continue;
 		if (spanOverlapsAny(existingTrims, padStart, padEnd)) continue;
+		// Never cut across a voiceover anchor — layoutVoiceover would drop that narration.
+		if (spanContainsAnchor(padStart, padEnd, segmentAnchorsMs)) continue;
 		out.push({ start: Math.round(padStart), end: Math.round(padEnd) });
 	}
 

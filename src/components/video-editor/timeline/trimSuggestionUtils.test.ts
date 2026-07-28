@@ -6,6 +6,7 @@ import {
 	hasTimestampInWindow,
 	maxCursorDisplacementInWindow,
 	peakAbsMaxInRange,
+	spanContainsAnchor,
 	spanOverlapsAny,
 } from "./trimSuggestionUtils";
 
@@ -229,5 +230,123 @@ describe("buildAutoTrimSuggestions", () => {
 				existingTrims: [],
 			}),
 		).toEqual([]);
+	});
+});
+
+describe("spanContainsAnchor", () => {
+	it("detects an anchor inside [start,end)", () => {
+		expect(spanContainsAnchor(1000, 2000, [1500])).toBe(true);
+		expect(spanContainsAnchor(1000, 2000, [2000])).toBe(false); // end-exclusive
+		expect(spanContainsAnchor(1000, 2000, [])).toBe(false);
+	});
+});
+
+describe("buildAutoTrimSuggestions — narration mode", () => {
+	const DURATION = 10_000;
+
+	it("trims an un-narrated, idle gap between two narrations", () => {
+		const result = buildAutoTrimSuggestions({
+			mode: "narration",
+			videoDurationMs: DURATION,
+			cursorTelemetry: [],
+			narratedSpansMs: [
+				{ startMs: 0, endMs: 2000 },
+				{ startMs: 6000, endMs: 8000 },
+			],
+			segmentAnchorsMs: [0, 6000],
+			existingTrims: [],
+		});
+		// gap [2000,6000] → padded ~[2250,5750]; trailing [8000,10000] → ~[8250,10000]
+		expect(result).toHaveLength(2);
+		expect(result[0].start).toBeGreaterThanOrEqual(2200);
+		expect(result[0].end).toBeLessThanOrEqual(5800);
+		expect(result[1].end).toBe(10_000);
+	});
+
+	it("keeps a narrated span (silent B-roll under narration)", () => {
+		const result = buildAutoTrimSuggestions({
+			mode: "narration",
+			videoDurationMs: DURATION,
+			cursorTelemetry: [],
+			narratedSpansMs: [{ startMs: 0, endMs: 10_000 }],
+			segmentAnchorsMs: [0],
+			existingTrims: [],
+		});
+		expect(result).toHaveLength(0);
+	});
+
+	it("keeps an un-narrated gap when the cursor is active", () => {
+		const result = buildAutoTrimSuggestions({
+			mode: "narration",
+			videoDurationMs: DURATION,
+			cursorTelemetry: [
+				{ timeMs: 2000, cx: 0.1, cy: 0.1 },
+				{ timeMs: 4000, cx: 0.9, cy: 0.9 },
+				{ timeMs: 6000, cx: 0.1, cy: 0.1 },
+			],
+			narratedSpansMs: [
+				{ startMs: 0, endMs: 2000 },
+				{ startMs: 6000, endMs: 8000 },
+			],
+			segmentAnchorsMs: [0, 6000],
+			existingTrims: [],
+		});
+		// The middle gap [2000, 6000] is kept due to cursor activity,
+		// but the trailing gap [8000, 10000] is un-narrated and idle → trimmed
+		expect(result).toHaveLength(1);
+		expect(result[0].end).toBe(10_000);
+	});
+
+	it("ignores raw peaks entirely in narration mode (returns spans without peaks)", () => {
+		const result = buildAutoTrimSuggestions({
+			mode: "narration",
+			videoDurationMs: DURATION,
+			cursorTelemetry: [],
+			peaks: null,
+			narratedSpansMs: [{ startMs: 0, endMs: 2000 }],
+			segmentAnchorsMs: [0],
+			existingTrims: [],
+		});
+		// [2000,10000] is un-narrated + idle → trimmed
+		expect(result).toHaveLength(1);
+		expect(result[0].end).toBe(10_000);
+	});
+
+	it("returns [] when narratedSpansMs is empty (never trims the whole video)", () => {
+		expect(
+			buildAutoTrimSuggestions({
+				mode: "narration",
+				videoDurationMs: DURATION,
+				cursorTelemetry: [],
+				narratedSpansMs: [],
+				segmentAnchorsMs: [],
+				existingTrims: [],
+			}),
+		).toEqual([]);
+	});
+
+	it("never emits a trim that contains a segment anchor (backstop)", () => {
+		// raw mode, all-silent, idle, one pending anchor mid-gap → the whole-gap candidate is dropped
+		const silent = makePeaks(DURATION, 2000, () => 0.0);
+		const withAnchor = buildAutoTrimSuggestions({
+			mode: "raw",
+			videoDurationMs: DURATION,
+			cursorTelemetry: [],
+			peaks: silent,
+			segmentAnchorsMs: [5000],
+			existingTrims: [],
+		});
+		expect(withAnchor.some((s) => 5000 >= s.start && 5000 < s.end)).toBe(false);
+		expect(withAnchor).toHaveLength(0);
+		// control: no anchor → a trim IS produced
+		const noAnchor = buildAutoTrimSuggestions({
+			mode: "raw",
+			videoDurationMs: DURATION,
+			cursorTelemetry: [],
+			peaks: silent,
+			segmentAnchorsMs: [],
+			existingTrims: [],
+		});
+		expect(noAnchor.length).toBeGreaterThan(0);
 	});
 });
