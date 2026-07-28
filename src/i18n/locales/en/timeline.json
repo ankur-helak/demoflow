@@ -60,5 +60,9 @@
 		"addedTrimSuggestions": "Removed {{count}} dead section",
 		"addedTrimSuggestionsPlural": "Removed {{count}} dead sections",
 		"noDeadSpaceFound": "No dead space found"
+	},
+	"reoptimize": {
+		"title": "Voiceover changed — re-optimize trims?",
+		"action": "Re-optimize"
 	}
 }
