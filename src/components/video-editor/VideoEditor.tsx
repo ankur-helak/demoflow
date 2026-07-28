@@ -100,6 +100,7 @@ import {
 	validateProjectData,
 } from "./projectPersistence";
 import { SettingsPanel } from "./SettingsPanel";
+import { deriveNarratedSourceSpans, resolveAutoTrimAudioMode } from "./timeline/autoTrimVoiceover";
 import TimelineEditor from "./timeline/TimelineEditor";
 import { buildAutoTrimSuggestions, type TimeSpanMs } from "./timeline/trimSuggestionUtils";
 import { buildAutoZoomSuggestions } from "./timeline/zoomSuggestionUtils";
@@ -1417,20 +1418,34 @@ export default function VideoEditor() {
 	const buildAutoTrimRegions = useCallback(
 		(existingTrims: TrimRegion[]): TrimRegion[] => {
 			const videoDurationMs = Math.round(duration * 1000);
-			const speechSpansMs: TimeSpanMs[] = (transcript?.segments ?? []).map((s) => ({
-				startMs: Math.round(s.startSec * 1000),
-				endMs: Math.round(s.endSec * 1000),
-			}));
-			const voiceoverSpansMs: TimeSpanMs[] = voiceover.enabled
-				? voiceover.segments.map((s) => ({ startMs: s.sourceStartMs, endMs: s.sourceEndMs }))
+			const mode = resolveAutoTrimAudioMode(
+				voiceover.enabled,
+				voiceover.segments,
+				voiceoverStatuses,
+			);
+			const segmentAnchorsMs = voiceover.enabled
+				? voiceover.segments.map((s) => s.sourceStartMs)
 				: [];
+			const speechSpansMs: TimeSpanMs[] =
+				mode === "raw"
+					? (transcript?.segments ?? []).map((s) => ({
+							startMs: Math.round(s.startSec * 1000),
+							endMs: Math.round(s.endSec * 1000),
+						}))
+					: [];
+			const narratedSpansMs: TimeSpanMs[] =
+				mode === "narration"
+					? deriveNarratedSourceSpans(voiceover.segments, voiceoverStatuses)
+					: [];
 			const spans = buildAutoTrimSuggestions({
-				peaks: audioPeaks,
+				mode,
+				peaks: mode === "raw" ? audioPeaks : null,
 				videoDurationMs,
 				cursorTelemetry,
 				clickTimestampsMs: cursorClickTimestamps,
 				speechSpansMs,
-				voiceoverSpansMs,
+				narratedSpansMs,
+				segmentAnchorsMs,
 				existingTrims: existingTrims.map((t) => ({ startMs: t.startMs, endMs: t.endMs })),
 			});
 			return spans.map((span) => ({
@@ -1448,6 +1463,7 @@ export default function VideoEditor() {
 			transcript,
 			voiceover.enabled,
 			voiceover.segments,
+			voiceoverStatuses,
 		],
 	);
 
@@ -1518,7 +1534,8 @@ export default function VideoEditor() {
 
 	// Button action: replace untouched auto trims, keep manual (and promoted) trims, add fresh ones.
 	const handleAutoTrim = useCallback(() => {
-		if (!audioPeaks) {
+		const mode = resolveAutoTrimAudioMode(voiceover.enabled, voiceover.segments, voiceoverStatuses);
+		if (mode === "raw" && !audioPeaks) {
 			toast.error(tTimeline("errors.noAudioForAutoTrim"));
 			return;
 		}
@@ -1534,7 +1551,16 @@ export default function VideoEditor() {
 				? tTimeline("success.addedTrimSuggestions", { count: fresh.length })
 				: tTimeline("success.addedTrimSuggestionsPlural", { count: fresh.length }),
 		);
-	}, [audioPeaks, trimRegions, buildAutoTrimRegions, pushState, tTimeline]);
+	}, [
+		audioPeaks,
+		voiceover.enabled,
+		voiceover.segments,
+		voiceoverStatuses,
+		trimRegions,
+		buildAutoTrimRegions,
+		pushState,
+		tTimeline,
+	]);
 
 	// Wand toggle: ON regenerates suggestions around existing zooms; OFF removes
 	// only untouched auto zooms (manual and edited-to-manual survive).
