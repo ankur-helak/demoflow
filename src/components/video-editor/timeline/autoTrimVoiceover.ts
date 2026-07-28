@@ -7,6 +7,10 @@ export const AUTO_TRIM_REOPTIMIZE_DEBOUNCE_MS = 600;
 /**
  * "narration" when voiceover effectively replaces the audio (enabled + ≥1 synthesized clip),
  * mirroring the exporter's hasVoiceoverReplacement; otherwise "raw".
+ * Divergence note: this returns "narration" on any ready segment, while the exporter mutes original
+ * audio only when layoutVoiceover actually PLACES a clip (placedClips>0). If every ready segment's
+ * anchor sits inside a MANUAL trim, layoutVoiceover drops all clips → export falls back to raw audio
+ * while detection stays "narration". Self-inflicted + rare (auto-trims never cross anchors); accepted.
  */
 export function resolveAutoTrimAudioMode(
 	voiceoverEnabled: boolean,

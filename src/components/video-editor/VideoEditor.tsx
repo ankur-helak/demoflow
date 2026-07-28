@@ -704,13 +704,13 @@ export default function VideoEditor() {
 			// over it (even if it has zero zooms because the user deleted them all).
 			autoProcessedSourceRef.current = sourcePath;
 			autoTrimProcessedSourceRef.current = sourcePath;
-			lastAutoTrimSignatureRef.current = computeAudioSignature({
-				voiceoverEnabled: normalizedEditor.voiceover.enabled,
-				outputLanguage: normalizedEditor.outputLanguage,
-				segments: normalizedEditor.voiceover.segments,
-				statuses: {},
-			});
+			// Cached voiceover clips resolve to "ready" asynchronously after load (useVoiceover),
+			// flipping the audio signature raw→narration with no user action. So don't seed a
+			// synchronous baseline here — mark it to be adopted once the signature settles, so a
+			// freshly loaded project (whose saved trims already reflect its audio) never prompts.
+			lastAutoTrimSignatureRef.current = null;
 			promptedSignatureRef.current = null;
+			adoptBaselineAfterLoadRef.current = true;
 
 			pushState({
 				wallpaper: normalizedEditor.wallpaper,
@@ -1519,6 +1519,7 @@ export default function VideoEditor() {
 	const lastAutoTrimSignatureRef = useRef<string | null>(null);
 	const promptedSignatureRef = useRef<string | null>(null);
 	const reoptimizeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+	const adoptBaselineAfterLoadRef = useRef(false);
 	useEffect(() => {
 		if (!autoTrimEnabled || !cursorTelemetrySourcePath) return;
 		if (autoTrimProcessedSourceRef.current === cursorTelemetrySourcePath) return;
@@ -1595,24 +1596,44 @@ export default function VideoEditor() {
 		outputLanguage,
 	]);
 
+	// Keep the toast's re-optimize action bound to the latest handleAutoTrim so a manual trim
+	// edited while the prompt is visible isn't lost by a stale closure.
+	const handleAutoTrimRef = useRef(handleAutoTrim);
+	handleAutoTrimRef.current = handleAutoTrim;
+
 	// When the effective audio changes (voiceover enabled/synthesized/localized/disabled), offer to
 	// re-optimize the auto-trims. Debounced so multi-segment synthesis settles into one prompt.
 	useEffect(() => {
 		if (!autoTrimEnabled) return;
-		if (lastAutoTrimSignatureRef.current === null) return; // no baseline yet (nothing applied)
 		const signature = computeAudioSignature({
 			voiceoverEnabled: voiceover.enabled,
 			outputLanguage,
 			segments: voiceover.segments,
 			statuses: voiceoverStatuses,
 		});
+		// After a project load, absorb the settling signature (cached clips resolve async) as the
+		// baseline WITHOUT prompting — the loaded trims already reflect the saved audio state.
+		if (adoptBaselineAfterLoadRef.current) {
+			if (reoptimizeTimerRef.current) clearTimeout(reoptimizeTimerRef.current);
+			reoptimizeTimerRef.current = setTimeout(() => {
+				lastAutoTrimSignatureRef.current = signature;
+				adoptBaselineAfterLoadRef.current = false;
+			}, AUTO_TRIM_REOPTIMIZE_DEBOUNCE_MS);
+			return () => {
+				if (reoptimizeTimerRef.current) clearTimeout(reoptimizeTimerRef.current);
+			};
+		}
+		if (lastAutoTrimSignatureRef.current === null) return; // no baseline yet (nothing applied)
 		if (signature === lastAutoTrimSignatureRef.current) return; // trims already reflect this
 		if (signature === promptedSignatureRef.current) return; // already prompted/dismissed
 		if (reoptimizeTimerRef.current) clearTimeout(reoptimizeTimerRef.current);
 		reoptimizeTimerRef.current = setTimeout(() => {
 			promptedSignatureRef.current = signature;
 			toast(tTimeline("reoptimize.title"), {
-				action: { label: tTimeline("reoptimize.action"), onClick: () => handleAutoTrim() },
+				action: {
+					label: tTimeline("reoptimize.action"),
+					onClick: () => handleAutoTrimRef.current(),
+				},
 			});
 		}, AUTO_TRIM_REOPTIMIZE_DEBOUNCE_MS);
 		return () => {
@@ -1624,7 +1645,6 @@ export default function VideoEditor() {
 		voiceover.segments,
 		voiceoverStatuses,
 		outputLanguage,
-		handleAutoTrim,
 		tTimeline,
 	]);
 
