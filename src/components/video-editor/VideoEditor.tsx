@@ -100,7 +100,12 @@ import {
 	validateProjectData,
 } from "./projectPersistence";
 import { SettingsPanel } from "./SettingsPanel";
-import { deriveNarratedSourceSpans, resolveAutoTrimAudioMode } from "./timeline/autoTrimVoiceover";
+import {
+	AUTO_TRIM_REOPTIMIZE_DEBOUNCE_MS,
+	computeAudioSignature,
+	deriveNarratedSourceSpans,
+	resolveAutoTrimAudioMode,
+} from "./timeline/autoTrimVoiceover";
 import TimelineEditor from "./timeline/TimelineEditor";
 import { buildAutoTrimSuggestions, type TimeSpanMs } from "./timeline/trimSuggestionUtils";
 import { buildAutoZoomSuggestions } from "./timeline/zoomSuggestionUtils";
@@ -699,6 +704,13 @@ export default function VideoEditor() {
 			// over it (even if it has zero zooms because the user deleted them all).
 			autoProcessedSourceRef.current = sourcePath;
 			autoTrimProcessedSourceRef.current = sourcePath;
+			lastAutoTrimSignatureRef.current = computeAudioSignature({
+				voiceoverEnabled: normalizedEditor.voiceover.enabled,
+				outputLanguage: normalizedEditor.outputLanguage,
+				segments: normalizedEditor.voiceover.segments,
+				statuses: {},
+			});
+			promptedSignatureRef.current = null;
 
 			pushState({
 				wallpaper: normalizedEditor.wallpaper,
@@ -1503,6 +1515,10 @@ export default function VideoEditor() {
 	// manual "Auto-remove dead space" button re-run, not this auto-pass. Intentional for the
 	// offline-first product (a cloud transcript is often absent entirely).
 	const autoTrimProcessedSourceRef = useRef<string | null>(null);
+	// Audio state the current auto-trims reflect; when it changes (voiceover/dub), offer re-optimize.
+	const lastAutoTrimSignatureRef = useRef<string | null>(null);
+	const promptedSignatureRef = useRef<string | null>(null);
+	const reoptimizeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 	useEffect(() => {
 		if (!autoTrimEnabled || !cursorTelemetrySourcePath) return;
 		if (autoTrimProcessedSourceRef.current === cursorTelemetrySourcePath) return;
@@ -1518,6 +1534,12 @@ export default function VideoEditor() {
 		}
 		const newRegions = buildAutoTrimRegions([]);
 		autoTrimProcessedSourceRef.current = cursorTelemetrySourcePath;
+		lastAutoTrimSignatureRef.current = computeAudioSignature({
+			voiceoverEnabled: voiceover.enabled,
+			outputLanguage,
+			segments: voiceover.segments,
+			statuses: voiceoverStatuses,
+		});
 		if (newRegions.length === 0) return;
 		pushState((prev) => ({ trimRegions: [...prev.trimRegions, ...newRegions] }));
 	}, [
@@ -1530,6 +1552,10 @@ export default function VideoEditor() {
 		trimRegions,
 		buildAutoTrimRegions,
 		pushState,
+		outputLanguage,
+		voiceover.enabled,
+		voiceover.segments,
+		voiceoverStatuses,
 	]);
 
 	// Button action: replace untouched auto trims, keep manual (and promoted) trims, add fresh ones.
@@ -1546,6 +1572,12 @@ export default function VideoEditor() {
 			return;
 		}
 		pushState({ trimRegions: [...manualTrims, ...fresh] });
+		lastAutoTrimSignatureRef.current = computeAudioSignature({
+			voiceoverEnabled: voiceover.enabled,
+			outputLanguage,
+			segments: voiceover.segments,
+			statuses: voiceoverStatuses,
+		});
 		toast.success(
 			fresh.length === 1
 				? tTimeline("success.addedTrimSuggestions", { count: fresh.length })
@@ -1559,6 +1591,40 @@ export default function VideoEditor() {
 		trimRegions,
 		buildAutoTrimRegions,
 		pushState,
+		tTimeline,
+		outputLanguage,
+	]);
+
+	// When the effective audio changes (voiceover enabled/synthesized/localized/disabled), offer to
+	// re-optimize the auto-trims. Debounced so multi-segment synthesis settles into one prompt.
+	useEffect(() => {
+		if (!autoTrimEnabled) return;
+		if (lastAutoTrimSignatureRef.current === null) return; // no baseline yet (nothing applied)
+		const signature = computeAudioSignature({
+			voiceoverEnabled: voiceover.enabled,
+			outputLanguage,
+			segments: voiceover.segments,
+			statuses: voiceoverStatuses,
+		});
+		if (signature === lastAutoTrimSignatureRef.current) return; // trims already reflect this
+		if (signature === promptedSignatureRef.current) return; // already prompted/dismissed
+		if (reoptimizeTimerRef.current) clearTimeout(reoptimizeTimerRef.current);
+		reoptimizeTimerRef.current = setTimeout(() => {
+			promptedSignatureRef.current = signature;
+			toast(tTimeline("reoptimize.title"), {
+				action: { label: tTimeline("reoptimize.action"), onClick: () => handleAutoTrim() },
+			});
+		}, AUTO_TRIM_REOPTIMIZE_DEBOUNCE_MS);
+		return () => {
+			if (reoptimizeTimerRef.current) clearTimeout(reoptimizeTimerRef.current);
+		};
+	}, [
+		autoTrimEnabled,
+		voiceover.enabled,
+		voiceover.segments,
+		voiceoverStatuses,
+		outputLanguage,
+		handleAutoTrim,
 		tTimeline,
 	]);
 
